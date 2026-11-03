@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo Why</title>
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0efeb; --text: #1d1d1b; --muted: #6b6a66;
+  --border: #e2e0da; --accent: #3b5bdb; --accent-soft: #e7ecff; --warn: #a15c00; --warn-soft: #fff2db;
+  --ok: #2b7a3d; --ok-soft: #e3f4e6;
+  --l-ui: #4c6ef5; --l-state: #ae3ec9; --l-api: #f08c00; --l-service: #1c7ed6; --l-data: #2f9e44; --l-infra: #868e96; --l-external: #e64980;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151514; --surface: #1e1e1c; --surface-2: #272724; --text: #ecebe6; --muted: #a09e97;
+    --border: #34332f; --accent: #8ea4ff; --accent-soft: #252c4a; --warn: #f2b25c; --warn-soft: #3a2c16;
+    --ok: #7bd08e; --ok-soft: #1d3322;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151514; --surface: #1e1e1c; --surface-2: #272724; --text: #ecebe6; --muted: #a09e97;
+  --border: #34332f; --accent: #8ea4ff; --accent-soft: #252c4a; --warn: #f2b25c; --warn-soft: #3a2c16;
+  --ok: #7bd08e; --ok-soft: #1d3322;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 28px 0 12px; }
+h3 { font-size: 15px; margin: 0; }
+p { margin: 0 0 10px; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--muted); }
+.summary { max-width: 72ch; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+button.chip { cursor: pointer; color: var(--text); font: inherit; font-size: 12.5px; }
+button.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+nav.tabs { display: flex; gap: 4px; margin: 24px 0 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font: inherit; color: var(--muted); cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--accent); font-weight: 600; }
+nav.tabs .n { font-size: 11px; color: var(--muted); margin-left: 4px; }
+section[hidden] { display: none; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+@media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.cat { font-size: 12px; color: var(--muted); }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 12px 0 4px; font-weight: 600; }
+.badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.badge.evident { background: var(--ok-soft); color: var(--ok); }
+.badge.inferred { background: var(--warn-soft); color: var(--warn); }
+ul.alts { list-style: none; padding: 0; margin: 0; }
+ul.alts li { padding: 6px 0; border-top: 1px dashed var(--border); }
+ul.alts li:first-child { border-top: 0; }
+.refs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.refs code { font-size: 11.5px; }
+.graph-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+.graph-box svg { display: block; height: auto; max-width: none; margin: 0 auto; }
+.node rect { fill: var(--surface); stroke-width: 1.5; cursor: pointer; }
+.node text { fill: var(--text); font-size: 13px; pointer-events: none; }
+.node.sel rect { stroke-width: 3; }
+.edge path { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.7; }
+.edge text { fill: var(--accent); font-size: 11px; font-weight: 600; opacity: 0; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.has-sel .edge { opacity: 0.25; }
+.has-sel .edge.hi { opacity: 1; }
+.edge.hi path { stroke: var(--accent); stroke-width: 2; opacity: 1; }
+.edge.hi text { opacity: 1; }
+.layer-title { fill: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.detail { margin-top: 12px; }
+ol.flow { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+ol.flow li { position: relative; padding: 0 0 16px 40px; counter-increment: s; }
+ol.flow li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+ol.flow li::after { content: ""; position: absolute; left: 12.5px; top: 28px; bottom: 2px; width: 1px; background: var(--border); }
+ol.flow li:last-child::after { display: none; }
+details.qa { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+details.qa summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.qa summary::-webkit-details-marker { display: none; }
+details.qa summary::before { content: "Q  "; color: var(--accent); font-family: var(--mono); }
+details.qa[open] summary { margin-bottom: 8px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.toolbar button.act { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="muted" style="font-size:13px">Repo walkthrough · <span id="gen"></span></div>
+    <h1 id="title"></h1>
+    <p class="summary" id="summary"></p>
+    <div class="chips" id="stack"></div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <section id="tab-overview">
+    <h2>Architecture</h2>
+    <div class="graph-box" id="graph"></div>
+    <div class="legend" id="legend"></div>
+    <div class="card detail" id="node-detail"><span class="muted">Click a box to see what it does and which files it covers.</span></div>
+    <div id="notes"></div>
+  </section>
+
+  <section id="tab-decisions" hidden>
+    <h2>Why each tool — and what else could have been used</h2>
+    <div class="chips" id="cat-filter" style="margin-bottom:14px"></div>
+    <div class="grid" id="decisions"></div>
+  </section>
+
+  <section id="tab-concepts" hidden>
+    <h2>Concepts this code relies on</h2>
+    <div class="grid" id="concepts"></div>
+  </section>
+
+  <section id="tab-flows" hidden>
+    <h2>Key flows, step by step</h2>
+    <div class="grid" id="flows"></div>
+  </section>
+
+  <section id="tab-interview" hidden>
+    <h2>Interview practice</h2>
+    <div class="toolbar">
+      <button class="act" id="open-all">Show all answers</button>
+      <button class="act" id="close-all">Hide all answers</button>
+      <span class="muted" style="font-size:13px">Try answering out loud before opening each one.</span>
+    </div>
+    <div id="interview"></div>
+  </section>
+</div>
+
+<script>
+const REPORT = /*__REPORT__*/null;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rich = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const refs = (arr) => (arr && arr.length) ? `<div class="refs">${arr.map((r) => `<code>${esc(r)}</code>`).join("")}</div>` : "";
+const $ = (id) => document.getElementById(id);
+
+const R = REPORT || {};
+const meta = R.meta || {};
+const arch = R.architecture || { nodes: [], edges: [] };
+const decisions = R.decisions || [], concepts = R.concepts || [], flows = R.flows || [], interview = R.interview || [];
+
+document.title = (meta.repo || "Repo") + " · Why";
+$("title").textContent = meta.repo || "Repository";
+$("summary").innerHTML = rich(meta.summary || "");
+$("gen").textContent = meta.generatedAt || "";
+$("stack").innerHTML = (meta.stack || []).map((s) => `<span class="chip">${esc(s)}</span>`).join("");
+
+// ---- tabs ----
+const TABS = [
+  ["overview", "Overview", arch.nodes.length], ["decisions", "Decisions", decisions.length],
+  ["concepts", "Concepts", concepts.length], ["flows", "Flows", flows.length], ["interview", "Interview", interview.length],
+];
+$("tabs").innerHTML = TABS.map(([id, label, n], i) => `<button role="tab" data-tab="${id}" aria-selected="${i === 0}">${label}<span class="n">${n}</span></button>`).join("");
+function showTab(id) {
+  for (const [t] of TABS) $("tab-" + t).hidden = t !== id;
+  for (const b of $("tabs").children) b.setAttribute("aria-selected", b.dataset.tab === id);
+  try { localStorage.setItem("repo-why-tab", id); } catch {}
+}
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
+try { const t = localStorage.getItem("repo-why-tab"); if (t && TABS.some(([x]) => x === t)) showTab(t); } catch {}
+
+// ---- architecture graph (layered columns) ----
+const LAYERS = ["UI", "State", "API", "Service", "Data", "Infra", "External"];
+const LAYER_VAR = { UI: "--l-ui", State: "--l-state", API: "--l-api", Service: "--l-service", Data: "--l-data", Infra: "--l-infra", External: "--l-external" };
+(function drawGraph() {
+  const nodes = arch.nodes;
+  if (!nodes.length) { $("graph").innerHTML = `<p class="empty" style="padding:16px">No architecture nodes in report.json.</p>`; return; }
+  const cols = LAYERS.filter((l) => nodes.some((n) => (n.layer || "Service") === l));
+  const extra = [...new Set(nodes.map((n) => n.layer || "Service"))].filter((l) => !LAYERS.includes(l));
+  const order = [...cols, ...extra];
+  const W = 190, H = 46, GX = 70, GY = 22, PAD = 30, TOP = 40;
+  const pos = {};
+  let maxRows = 0;
+  order.forEach((layer, ci) => {
+    const inCol = nodes.filter((n) => (n.layer || "Service") === layer);
+    maxRows = Math.max(maxRows, inCol.length);
+    inCol.forEach((n, ri) => { pos[n.id] = { x: PAD + ci * (W + GX), y: TOP + ri * (H + GY), layer }; });
+  });
+  const width = PAD * 2 + order.length * W + (order.length - 1) * GX;
+  const height = TOP + maxRows * (H + GY) + PAD;
+  const color = (l) => `var(${LAYER_VAR[l] || "--l-infra"})`;
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Architecture diagram"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>`;
+  order.forEach((l, ci) => { svg += `<text class="layer-title" x="${PAD + ci * (W + GX)}" y="22">${esc(l)}</text>`; });
+  for (const e of arch.edges || []) {
+    const a = pos[e.from], b = pos[e.to];
+    if (!a || !b) continue;
+    let x1, y1, x2, y2, d;
+    if (a.x === b.x) {
+      x1 = a.x + W; y1 = a.y + H / 2; x2 = b.x + W; y2 = b.y + H / 2;
+      d = `M${x1} ${y1} C${x1 + 40} ${y1} ${x2 + 40} ${y2} ${x2} ${y2}`;
+    } else {
+      const fwd = b.x > a.x;
+      x1 = fwd ? a.x + W : a.x; y1 = a.y + H / 2; x2 = fwd ? b.x : b.x + W; y2 = b.y + H / 2;
+      const mx = (x1 + x2) / 2;
+      d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+    }
+    svg += `<g class="edge" data-from="${esc(e.from)}" data-to="${esc(e.to)}"><path d="${d}" marker-end="url(#arr)"/>`;
+    if (e.label) svg += `<text x="${(x1 + x2) / 2 + (a.x === b.x ? 34 : 0)}" y="${(y1 + y2) / 2 - 4}" text-anchor="middle">${esc(e.label)}</text>`;
+    svg += `</g>`;
+  }
+  for (const n of nodes) {
+    const p = pos[n.id];
+    const label = String(n.label || n.id);
+    const short = label.length > 24 ? label.slice(0, 23) + "…" : label;
+    svg += `<g class="node" data-id="${esc(n.id)}" tabindex="0"><rect x="${p.x}" y="${p.y}" width="${W}" height="${H}" rx="8" style="stroke:${color(p.layer)}"/><rect x="${p.x}" y="${p.y}" width="5" height="${H}" rx="2" style="fill:${color(p.layer)};stroke:none"/><text x="${p.x + 16}" y="${p.y + H / 2 + 4.5}">${esc(short)}</text><title>${esc(label)}</title></g>`;
+  }
+  svg += `</svg>`;
+  $("graph").innerHTML = svg;
+  $("legend").innerHTML = order.map((l) => `<span><i style="background:${color(l)}"></i>${esc(l)}</span>`).join("");
+  const select = (id) => {
+    const n = nodes.find((x) => x.id === id); if (!n) return;
+    document.querySelectorAll(".node").forEach((g) => g.classList.toggle("sel", g.dataset.id === id));
+    document.querySelectorAll(".edge").forEach((g) => g.classList.toggle("hi", g.dataset.from === id || g.dataset.to === id));
+    $("graph").querySelector("svg").classList.add("has-sel");
+    const out = (arch.edges || []).filter((e) => e.from === id).map((e) => `→ ${esc((nodes.find((x) => x.id === e.to) || {}).label || e.to)}${e.label ? ` <span class="muted">(${esc(e.label)})</span>` : ""}`);
+    const inn = (arch.edges || []).filter((e) => e.to === id).map((e) => `← ${esc((nodes.find((x) => x.id === e.from) || {}).label || e.from)}${e.label ? ` <span class="muted">(${esc(e.label)})</span>` : ""}`);
+    $("node-detail").innerHTML = `<div class="card-head"><h3>${esc(n.label)}</h3><span class="cat">${esc(n.layer || "")}</span></div><p>${rich(n.description || "")}</p>${[...inn, ...out].length ? `<div class="label">Connections</div><p>${[...inn, ...out].join("<br>")}</p>` : ""}${n.files?.length ? `<div class="label">Files</div>${refs(n.files)}` : ""}`;
+  };
+  $("graph").addEventListener("click", (e) => { const g = e.target.closest(".node"); if (g) select(g.dataset.id); });
+  $("graph").addEventListener("keydown", (e) => { const g = e.target.closest(".node"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(g.dataset.id); } });
+})();
+if ((R.notes || []).length) $("notes").innerHTML = `<h2>Notes</h2><div class="card"><ul style="margin:0;padding-left:18px">${R.notes.map((n) => `<li>${rich(n)}</li>`).join("")}</ul></div>`;
+
+// ---- decisions ----
+const cats = [...new Set(decisions.map((d) => d.category || "Other"))];
+let activeCat = null;
+function renderDecisions() {
+  $("cat-filter").innerHTML = [`<button class="chip" data-cat="" aria-pressed="${!activeCat}">All</button>`, ...cats.map((c) => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${activeCat === c}">${esc(c)}</button>`)].join("");
+  const list = decisions.filter((d) => !activeCat || (d.category || "Other") === activeCat);
+  $("decisions").innerHTML = list.length ? list.map((d) => `
+    <article class="card">
+      <div class="card-head"><h3><code>${esc(d.package)}</code></h3><span class="badge ${d.confidence === "evident" ? "evident" : "inferred"}">${d.confidence === "evident" ? "documented" : "inferred"}</span></div>
+      <div class="cat">${esc(d.category || "")}</div>
+      <div class="label">Role here</div><p>${rich(d.role)}</p>
+      <div class="label">Why</div><p>${rich(d.why)}</p>
+      ${d.alternatives?.length ? `<div class="label">Alternatives</div><ul class="alts">${d.alternatives.map((a) => `<li><strong>${esc(a.name)}</strong> — ${rich(a.tradeoff)}</li>`).join("")}</ul>` : ""}
+      ${d.wouldSwitchIf ? `<div class="label">Would switch if</div><p>${rich(d.wouldSwitchIf)}</p>` : ""}
+      ${refs(d.usedIn)}
+    </article>`).join("") : `<p class="empty">No decisions recorded.</p>`;
+}
+$("cat-filter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; activeCat = b.dataset.cat || null; renderDecisions(); });
+renderDecisions();
+
+// ---- concepts ----
+$("concepts").innerHTML = concepts.length ? concepts.map((c) => `
+  <article class="card">
+    <h3>${esc(c.name)}</h3>
+    <div class="label">What it is</div><p>${rich(c.explanation)}</p>
+    <div class="label">Why it's here</div><p>${rich(c.whyHere)}</p>
+    ${c.pitfall ? `<div class="label">Watch out</div><p>${rich(c.pitfall)}</p>` : ""}
+    ${refs(c.where)}
+  </article>`).join("") : `<p class="empty">No concepts recorded.</p>`;
+
+// ---- flows ----
+$("flows").innerHTML = flows.length ? flows.map((f) => `
+  <article class="card"><h3 style="margin-bottom:14px">${esc(f.title)}</h3>
+    <ol class="flow">${(f.steps || []).map((s) => `<li>${rich(s.text)}${s.file ? `<div class="refs"><code>${esc(s.file)}</code></div>` : ""}</li>`).join("")}</ol>
+  </article>`).join("") : `<p class="empty">No flows recorded.</p>`;
+
+// ---- interview ----
+const topics = [...new Set(interview.map((q) => q.topic || ""))];
+$("interview").innerHTML = interview.length ? topics.map((t) => `
+  ${t ? `<div class="label" style="margin-top:18px">${esc(t)}</div>` : ""}
+  ${interview.filter((q) => (q.topic || "") === t).map((q) => `<details class="qa"><summary>${rich(q.q)}</summary><p>${rich(q.a)}</p>${refs(q.refs)}</details>`).join("")}
+`).join("") : `<p class="empty">No questions recorded.</p>`;
+$("open-all").onclick = () => document.querySelectorAll("details.qa").forEach((d) => (d.open = true));
+$("close-all").onclick = () => document.querySelectorAll("details.qa").forEach((d) => (d.open = false));
+</script>
+</body>
+</html>

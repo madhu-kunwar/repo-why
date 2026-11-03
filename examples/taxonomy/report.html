@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo Why</title>
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0efeb; --text: #1d1d1b; --muted: #6b6a66;
+  --border: #e2e0da; --accent: #3b5bdb; --accent-soft: #e7ecff; --warn: #a15c00; --warn-soft: #fff2db;
+  --ok: #2b7a3d; --ok-soft: #e3f4e6;
+  --l-ui: #4c6ef5; --l-state: #ae3ec9; --l-api: #f08c00; --l-service: #1c7ed6; --l-data: #2f9e44; --l-infra: #868e96; --l-external: #e64980;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151514; --surface: #1e1e1c; --surface-2: #272724; --text: #ecebe6; --muted: #a09e97;
+    --border: #34332f; --accent: #8ea4ff; --accent-soft: #252c4a; --warn: #f2b25c; --warn-soft: #3a2c16;
+    --ok: #7bd08e; --ok-soft: #1d3322;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151514; --surface: #1e1e1c; --surface-2: #272724; --text: #ecebe6; --muted: #a09e97;
+  --border: #34332f; --accent: #8ea4ff; --accent-soft: #252c4a; --warn: #f2b25c; --warn-soft: #3a2c16;
+  --ok: #7bd08e; --ok-soft: #1d3322;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 28px 0 12px; }
+h3 { font-size: 15px; margin: 0; }
+p { margin: 0 0 10px; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--muted); }
+.summary { max-width: 72ch; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+button.chip { cursor: pointer; color: var(--text); font: inherit; font-size: 12.5px; }
+button.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+nav.tabs { display: flex; gap: 4px; margin: 24px 0 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font: inherit; color: var(--muted); cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--accent); font-weight: 600; }
+nav.tabs .n { font-size: 11px; color: var(--muted); margin-left: 4px; }
+section[hidden] { display: none; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+@media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.cat { font-size: 12px; color: var(--muted); }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 12px 0 4px; font-weight: 600; }
+.badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.badge.evident { background: var(--ok-soft); color: var(--ok); }
+.badge.inferred { background: var(--warn-soft); color: var(--warn); }
+ul.alts { list-style: none; padding: 0; margin: 0; }
+ul.alts li { padding: 6px 0; border-top: 1px dashed var(--border); }
+ul.alts li:first-child { border-top: 0; }
+.refs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.refs code { font-size: 11.5px; }
+.graph-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+.graph-box svg { display: block; height: auto; max-width: none; margin: 0 auto; }
+.node rect { fill: var(--surface); stroke-width: 1.5; cursor: pointer; }
+.node text { fill: var(--text); font-size: 13px; pointer-events: none; }
+.node.sel rect { stroke-width: 3; }
+.edge path { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.7; }
+.edge text { fill: var(--accent); font-size: 11px; font-weight: 600; opacity: 0; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.has-sel .edge { opacity: 0.25; }
+.has-sel .edge.hi { opacity: 1; }
+.edge.hi path { stroke: var(--accent); stroke-width: 2; opacity: 1; }
+.edge.hi text { opacity: 1; }
+.layer-title { fill: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.detail { margin-top: 12px; }
+ol.flow { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+ol.flow li { position: relative; padding: 0 0 16px 40px; counter-increment: s; }
+ol.flow li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+ol.flow li::after { content: ""; position: absolute; left: 12.5px; top: 28px; bottom: 2px; width: 1px; background: var(--border); }
+ol.flow li:last-child::after { display: none; }
+details.qa { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+details.qa summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.qa summary::-webkit-details-marker { display: none; }
+details.qa summary::before { content: "Q  "; color: var(--accent); font-family: var(--mono); }
+details.qa[open] summary { margin-bottom: 8px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.toolbar button.act { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="muted" style="font-size:13px">Repo walkthrough · <span id="gen"></span></div>
+    <h1 id="title"></h1>
+    <p class="summary" id="summary"></p>
+    <div class="chips" id="stack"></div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <section id="tab-overview">
+    <h2>Architecture</h2>
+    <div class="graph-box" id="graph"></div>
+    <div class="legend" id="legend"></div>
+    <div class="card detail" id="node-detail"><span class="muted">Click a box to see what it does and which files it covers.</span></div>
+    <div id="notes"></div>
+  </section>
+
+  <section id="tab-decisions" hidden>
+    <h2>Why each tool — and what else could have been used</h2>
+    <div class="chips" id="cat-filter" style="margin-bottom:14px"></div>
+    <div class="grid" id="decisions"></div>
+  </section>
+
+  <section id="tab-concepts" hidden>
+    <h2>Concepts this code relies on</h2>
+    <div class="grid" id="concepts"></div>
+  </section>
+
+  <section id="tab-flows" hidden>
+    <h2>Key flows, step by step</h2>
+    <div class="grid" id="flows"></div>
+  </section>
+
+  <section id="tab-interview" hidden>
+    <h2>Interview practice</h2>
+    <div class="toolbar">
+      <button class="act" id="open-all">Show all answers</button>
+      <button class="act" id="close-all">Hide all answers</button>
+      <span class="muted" style="font-size:13px">Try answering out loud before opening each one.</span>
+    </div>
+    <div id="interview"></div>
+  </section>
+</div>
+
+<script>
+const REPORT = {"meta":{"repo":"taxonomy","summary":"An example SaaS app by shadcn: a marketing site, MDX docs and blog, and a dashboard where signed-in users write posts in a block editor. Free users can create 3 posts; a Stripe subscription unlocks more. Built on the Next.js App Router with server components, Prisma, NextAuth and shadcn/ui.","stack":["Next.js 13 (App Router)","TypeScript","Tailwind CSS","shadcn/ui (Radix)","NextAuth","Prisma (MySQL/PlanetScale)","Stripe","Contentlayer (MDX)","Editor.js","Zod"],"generatedAt":"2026-11-03"},"architecture":{"nodes":[{"id":"marketing","label":"Marketing & docs pages","layer":"UI","description":"Static/SSG pages for the landing page, pricing, blog and docs. Content comes from MDX via Contentlayer.","files":["app/(marketing)/page.tsx","app/(docs)/docs/[[...slug]]/page.tsx"]},{"id":"dashboard","label":"Dashboard pages","layer":"UI","description":"Server components that read the session and load the user's posts and billing state directly from the DB.","files":["app/(dashboard)/dashboard/page.tsx","app/(dashboard)/dashboard/billing/page.tsx"]},{"id":"editor","label":"Post editor (client)","layer":"UI","description":"'use client' component that lazy-loads Editor.js and saves blocks through the posts API.","files":["components/editor.tsx"]},{"id":"ui-kit","label":"shadcn/ui components","layer":"UI","description":"Radix primitives styled with Tailwind + cva, copied into the repo so they can be edited.","files":["components/ui/button.tsx","components/ui/dialog.tsx"]},{"id":"middleware","label":"Auth middleware","layer":"Infra","description":"Runs before requests: redirects signed-out users to /login and signed-in users away from auth pages.","files":["middleware.ts"]},{"id":"api-posts","label":"Posts API routes","layer":"API","description":"Route handlers that check the session, enforce the free-plan limit, validate with Zod and write with Prisma.","files":["app/api/posts/route.ts","app/api/posts/[postId]/route.ts"]},{"id":"api-billing","label":"Billing API + webhook","layer":"API","description":"Creates Stripe Checkout / billing-portal sessions and receives Stripe webhooks to update the user's plan.","files":["app/api/users/stripe/route.ts","app/api/webhooks/stripe/route.ts"]},{"id":"auth","label":"NextAuth config","layer":"Service","description":"GitHub OAuth + magic-link email (sent via Postmark), JWT sessions, Prisma adapter for users/accounts.","files":["lib/auth.ts","app/api/auth/[...nextauth]/route.ts"]},{"id":"subscription","label":"Subscription logic","layer":"Service","description":"Decides whether a user is Pro from their Stripe price id and period end (with a 1-day grace period).","files":["lib/subscription.ts","config/subscriptions.ts"]},{"id":"env","label":"Typed env (t3-env + Zod)","layer":"Infra","description":"Validates every environment variable at startup and separates server-only from public variables.","files":["env.mjs"]},{"id":"db","label":"Prisma client","layer":"Data","description":"Single Prisma client, cached on `global` in development so hot reload doesn't open new DB connections.","files":["lib/db.ts","prisma/schema.prisma"]},{"id":"content","label":"MDX content","layer":"Data","description":"Markdown/MDX files compiled into typed data at build time by Contentlayer.","files":["content/","contentlayer.config.js"]},{"id":"stripe","label":"Stripe","layer":"External","description":"Payments: checkout, subscriptions, billing portal, webhooks.","files":["lib/stripe.ts"]},{"id":"github","label":"GitHub OAuth / Postmark","layer":"External","description":"Identity provider and transactional email for magic links.","files":["lib/auth.ts"]}],"edges":[{"from":"marketing","to":"content","label":"reads at build"},{"from":"dashboard","to":"db","label":"queries"},{"from":"dashboard","to":"auth","label":"getCurrentUser"},{"from":"editor","to":"api-posts","label":"PATCH"},{"from":"middleware","to":"auth","label":"checks JWT"},{"from":"api-posts","to":"auth","label":"session"},{"from":"api-posts","to":"subscription","label":"plan limit"},{"from":"api-posts","to":"db","label":"writes"},{"from":"api-billing","to":"stripe","label":"sessions"},{"from":"stripe","to":"api-billing","label":"webhook"},{"from":"api-billing","to":"db","label":"updates plan"},{"from":"subscription","to":"db","label":"reads"},{"from":"auth","to":"github","label":"OAuth / email"},{"from":"auth","to":"db","label":"adapter"}]},"decisions":[{"package":"next","category":"Framework","role":"Everything: routing via route groups like `(marketing)` and `(dashboard)`, server components that query the DB directly, API route handlers, middleware, static generation for docs.","usedIn":["app/layout.tsx","middleware.ts","app/(docs)/docs/[[...slug]]/page.tsx:75"],"why":"Evident from the README: the project exists to try out the App Router and server components. One framework covers the SEO-friendly marketing site and the authenticated app.","confidence":"evident","alternatives":[{"name":"Remix / React Router 7","tradeoff":"Loaders/actions give a similar full-stack model; no React Server Components, and the project's purpose was RSC."},{"name":"Vite + React SPA + Express API","tradeoff":"Simpler mental model, but you lose SSG for docs/SEO and must run a separate backend."},{"name":"Astro + a React island for the dashboard","tradeoff":"Great for the content pages; awkward for the authenticated app part."}],"wouldSwitchIf":"The app became a pure client-side dashboard with no SEO needs, or had to run outside a Node/Vercel environment."},{"package":"@radix-ui/* + class-variance-authority + tailwind-merge","category":"UI","role":"The shadcn/ui component set: accessible Radix primitives, styled with Tailwind, with variants declared through `cva` and merged with `cn()`.","usedIn":["components/ui/button.tsx","components/ui/dialog.tsx","lib/utils.ts"],"why":"Evident: the author of this repo is the author of shadcn/ui. The components live in the repo, so they can be changed freely and work with server components.","confidence":"evident","alternatives":[{"name":"Material UI","tradeoff":"Far more ready-made components (data grid, date pickers) and theming; Material look is hard to escape, ships as a dependency and relies on Emotion's runtime CSS."},{"name":"Chakra UI / Mantine","tradeoff":"Complete and quick to use; less control over markup, and runtime styling historically clashed with RSC."},{"name":"Headless UI","tradeoff":"Same unstyled idea from the Tailwind team, but fewer primitives."}],"wouldSwitchIf":"A team needed many complex widgets (enterprise tables, schedulers) immediately and didn't care about a custom look."},{"package":"tailwindcss","category":"Styling","role":"All styling, including dark mode and the typography plugin for MDX pages.","usedIn":["tailwind.config.js","styles/globals.css"],"why":"Likely because utility classes pair naturally with shadcn/ui, produce zero runtime CSS, and work in server components.","confidence":"inferred","alternatives":[{"name":"CSS Modules","tradeoff":"Plain scoped CSS, zero runtime; no built-in design tokens and more naming."},{"name":"styled-components","tradeoff":"Dynamic props-based styles, but runtime cost and needs client components in the App Router."}],"wouldSwitchIf":"Designers wanted to hand over plain CSS, or the team strongly disliked long class lists."},{"package":"next-auth","category":"Authentication","role":"GitHub OAuth and passwordless magic-link email, JWT sessions, Prisma adapter for persistence; used by middleware, server components and API routes.","usedIn":["lib/auth.ts","middleware.ts","app/api/posts/route.ts:1"],"why":"Likely because it is free, self-hosted, integrates directly with Next and Prisma, and supports both OAuth and email links without storing passwords.","confidence":"inferred","alternatives":[{"name":"Clerk","tradeoff":"Pre-built UI, MFA, organisations in minutes; paid per active user and data lives with a vendor."},{"name":"Supabase Auth / Firebase Auth","tradeoff":"Good if you also adopt their database; ties you to their platform."},{"name":"Custom (Lucia-style) sessions","tradeoff":"Total control; you own security-critical code."}],"wouldSwitchIf":"Enterprise requirements (SSO/SAML, MFA, org management) appeared and buying beat building."},{"package":"@prisma/client","category":"ORM / database","role":"All data access: users, accounts, sessions, posts, Stripe fields. Schema in `prisma/schema.prisma`.","usedIn":["lib/db.ts","app/api/posts/route.ts","lib/subscription.ts"],"why":"Likely chosen for type-safe queries generated from one schema file, built-in migrations, and the official NextAuth adapter.","confidence":"inferred","alternatives":[{"name":"Drizzle ORM","tradeoff":"Lighter, SQL-like, edge-friendly; fewer conveniences, and it was less mature when this repo was written."},{"name":"Kysely / raw SQL","tradeoff":"Full control and speed; more code, less schema tooling."},{"name":"Supabase client","tradeoff":"Skip the ORM entirely and use Postgres + row-level security."}],"wouldSwitchIf":"Deploying API routes to an edge runtime, or Prisma's query engine size became a cold-start problem."},{"package":"zod","category":"Validation","role":"Validates request bodies and route params in API handlers, form input on the client via `zodResolver`, and environment variables in `env.mjs`.","usedIn":["app/api/posts/route.ts:9","lib/validations/post.ts","env.mjs"],"why":"Likely because one schema gives both runtime validation and the TypeScript type, shared between client form and server route.","confidence":"inferred","alternatives":[{"name":"Yup","tradeoff":"Similar API, weaker type inference."},{"name":"Valibot","tradeoff":"Much smaller bundle; smaller ecosystem."}],"wouldSwitchIf":"Client bundle size became critical (Valibot), or the team standardised on another schema tool."},{"package":"react-hook-form","category":"Forms","role":"Manages the title field in the editor and the auth/user forms, validated by Zod resolvers.","usedIn":["components/editor.tsx","components/user-auth-form.tsx"],"why":"Likely because uncontrolled inputs mean fewer re-renders and it plugs straight into Zod.","confidence":"inferred","alternatives":[{"name":"Formik","tradeoff":"Controlled inputs, more re-renders, less active."},{"name":"Server Actions + useFormState","tradeoff":"No library and progressive enhancement; newer than this repo."}],"wouldSwitchIf":"Forms moved fully to server actions."},{"package":"stripe","category":"Payments","role":"Creates checkout and billing-portal sessions; a webhook verifies signatures and writes subscription data onto the user.","usedIn":["lib/stripe.ts","app/api/users/stripe/route.ts:35","app/api/webhooks/stripe/route.ts:15"],"why":"Likely the default choice for SaaS subscriptions: hosted checkout, hosted billing portal, and reliable webhooks mean no card data touches the app.","confidence":"inferred","alternatives":[{"name":"Lemon Squeezy / Paddle","tradeoff":"Merchant of record handles global sales tax; higher fees, less flexibility."},{"name":"Razorpay / regional gateways","tradeoff":"Better local payment methods in some markets."}],"wouldSwitchIf":"Selling globally as a solo founder and wanting tax compliance handled for you."},{"package":"contentlayer","category":"Content","role":"Turns MDX in `content/` into typed JSON at build time for docs, guides, blog and pages.","usedIn":["contentlayer.config.js","app/(docs)/docs/[[...slug]]/page.tsx"],"why":"Likely because it gives type-safe access to MDX documents with computed fields (slug, URL) and fast rebuilds.","confidence":"inferred","alternatives":[{"name":"next-mdx-remote / @next/mdx","tradeoff":"Fewer abstractions; you write the loading and typing yourself."},{"name":"Velite / Content Collections","tradeoff":"Maintained successors with the same idea — Contentlayer is no longer actively maintained."},{"name":"Headless CMS (Sanity, Contentful)","tradeoff":"Non-developers can edit; adds a service and cost."}],"wouldSwitchIf":"Today — because Contentlayer is unmaintained — or when non-developers need to edit content."},{"package":"@editorjs/*","category":"Rich text editor","role":"Block-based post editor; plugins for headers, lists, code, tables, embeds; content saved as JSON blocks.","usedIn":["components/editor.tsx:36"],"why":"Likely because block JSON is easy to store and render, and it provides a Notion-like feel with little code.","confidence":"inferred","alternatives":[{"name":"Tiptap","tradeoff":"Headless ProseMirror editor, very customisable and React-friendly; more setup."},{"name":"Lexical","tradeoff":"Meta's fast, extensible editor; lower-level API."}],"wouldSwitchIf":"Needing collaborative editing or deep React integration (Tiptap + Yjs)."},{"package":"@t3-oss/env-nextjs","category":"Config","role":"Validates environment variables with Zod and prevents server secrets leaking to the client.","usedIn":["env.mjs:1"],"why":"Likely to fail fast at startup on a missing secret instead of at the first request that needs it.","confidence":"inferred","alternatives":[{"name":"Plain process.env","tradeoff":"No dependency; typos and missing values surface at runtime."}],"wouldSwitchIf":"Never really — it's cheap insurance."}],"concepts":[{"name":"Server vs client components","where":["components/editor.tsx:1","components/billing-form.tsx:1","app/(dashboard)/dashboard/page.tsx"],"explanation":"In the App Router every component renders on the server by default and ships no JS. A file starting with `\"use client\"` becomes a client component that can use state, effects and browser APIs.","whyHere":"Dashboard pages query Prisma directly on the server; only interactive pieces (editor, billing form, dropdowns) are client components — 42 files carry the directive.","pitfall":"You can't import server-only code (like `lib/db`) into a client component, and props passed to client components must be serialisable."},{"name":"Code splitting with dynamic import()","where":["components/editor.tsx:36"],"explanation":"`await import(\"module\")` loads a module only when that line runs, so it is split into a separate chunk instead of the main bundle.","whyHere":"Editor.js and its 7 plugins are heavy and touch `window`; loading them only after mount keeps them off every other page and avoids SSR errors.","pitfall":"Forgetting the mount guard: importing a browser-only library during server rendering crashes."},{"name":"useCallback + useEffect with cleanup","where":["components/editor.tsx:35","components/editor.tsx:75"],"explanation":"`useCallback` keeps the same function identity between renders; the effect's returned function runs on unmount.","whyHere":"`initializeEditor` is memoised so the effect doesn't re-run every render, and the cleanup calls `editor.destroy()` so a second editor isn't created (e.g. in React Strict Mode).","pitfall":"Missing cleanup → duplicate editors and memory leaks; wrong dependency array → stale `post`."},{"name":"useRef for imperative instances","where":["components/editor.tsx:30"],"explanation":"A ref holds a mutable value that survives renders without causing re-renders.","whyHere":"Stores the Editor.js instance so `onSubmit` can call `ref.current.save()`.","pitfall":"Storing it in state instead would trigger re-renders and could re-initialise the editor."},{"name":"Middleware-based route protection","where":["middleware.ts:5"],"explanation":"Next.js middleware runs before a route renders and can redirect or rewrite.","whyHere":"Reads the NextAuth JWT; signed-out users go to `/login?from=…`, signed-in users are bounced off login/register to `/dashboard`.","pitfall":"Middleware is a convenience, not the only guard — the API routes still call `getServerSession` themselves, which is correct."},{"name":"Schema validation at the API boundary","where":["app/api/posts/route.ts:9","app/api/posts/route.ts:62"],"explanation":"Parse untrusted input against a schema; on failure return a 422 with the issues.","whyHere":"`postCreateSchema.parse(json)` guarantees title/content shape before Prisma sees it; `ZodError` maps to HTTP 422.","pitfall":"Using `parse` without catching `ZodError` turns bad input into 500s."},{"name":"Static generation (generateStaticParams)","where":["app/(docs)/docs/[[...slug]]/page.tsx:75","app/(marketing)/[...slug]/page.tsx:72"],"explanation":"Tells Next which dynamic routes to pre-render to HTML at build time.","whyHere":"Docs, guides and blog pages come from MDX, so they are built once and served as static files — fast and SEO friendly.","pitfall":"New content requires a rebuild unless you add revalidation."},{"name":"Webhook signature verification","where":["app/api/webhooks/stripe/route.ts:15"],"explanation":"Payment providers sign webhook payloads; the server recomputes the signature with a shared secret to prove the request is genuine.","whyHere":"`stripe.webhooks.constructEvent(body, signature, secret)` — the raw body is read with `req.text()` because parsing JSON first would break the signature.","pitfall":"Skipping verification lets anyone POST a fake 'payment succeeded' event and grant themselves Pro."},{"name":"Singleton DB client in development","where":["lib/db.ts:9"],"explanation":"Store one instance on `global` so it survives module reloads.","whyHere":"Next's hot reload re-executes modules; without caching, every edit would open a new Prisma connection pool and exhaust the database.","pitfall":"Only do this in development — in production a module is loaded once anyway."},{"name":"IntersectionObserver (active table of contents)","where":["components/toc.tsx:44"],"explanation":"Browser API that reports when elements enter or leave the viewport, without scroll listeners.","whyHere":"Highlights the docs heading currently on screen, inside the custom hook `useActiveItem`.","pitfall":"Disconnect the observer in the effect cleanup."}],"flows":[{"title":"Free user creates a post","steps":[{"text":"Middleware sees a valid JWT and lets the request reach /dashboard","file":"middleware.ts"},{"text":"User clicks 'New post'; the client sends POST /api/posts","file":"components/post-create-button.tsx"},{"text":"Route handler loads the session; no session → 403","file":"app/api/posts/route.ts:45"},{"text":"Checks the plan; a free user with 3 posts gets 402 'Requires Pro Plan'","file":"app/api/posts/route.ts:52"},{"text":"Body validated with Zod, post created with Prisma, id returned","file":"app/api/posts/route.ts:62"},{"text":"Client navigates to the editor, which lazy-loads Editor.js","file":"components/editor.tsx:36"},{"text":"Save: editor blocks + title sent with PATCH /api/posts/[postId]","file":"components/editor.tsx:89"}]},{"title":"User upgrades to Pro","steps":[{"text":"Billing page shows the current plan computed from Stripe fields on the user","file":"lib/subscription.ts"},{"text":"Billing form calls GET /api/users/stripe","file":"components/billing-form.tsx"},{"text":"Server creates a Stripe Checkout session (or billing-portal session if already Pro) and returns its URL","file":"app/api/users/stripe/route.ts:35"},{"text":"User pays on Stripe's hosted page","file":""},{"text":"Stripe calls the webhook; signature verified","file":"app/api/webhooks/stripe/route.ts:15"},{"text":"checkout.session.completed → subscription id, customer id, price and period end saved on the user","file":"app/api/webhooks/stripe/route.ts:28"},{"text":"Next request: getUserSubscriptionPlan says isPro, post limit removed","file":"lib/subscription.ts:27"}]}],"interview":[{"topic":"Architecture","q":"Walk me through the architecture of this app.","a":"It's a single Next.js App Router project split by route groups: `(marketing)` and `(docs)` are statically generated from MDX via Contentlayer; `(dashboard)` and `(editor)` are authenticated. Server components read Prisma directly; mutations go through route handlers under `app/api`. NextAuth handles identity, Stripe handles billing via checkout + webhooks, and middleware gates routes.","refs":["app/","middleware.ts","lib/auth.ts"]},{"topic":"Architecture","q":"Why Next.js instead of a React SPA with a separate Express backend?","a":"Half the product is SEO content (landing, docs, blog) that benefits from static generation, and the other half needs a small authenticated API. Next covers both in one deploy, and server components let dashboard pages query the DB with no extra API layer. A SPA + Express would mean two deployments and client-side rendering for the marketing pages.","refs":["app/(docs)/docs/[[...slug]]/page.tsx:75"]},{"topic":"Architecture","q":"What's the difference between a server and a client component here?","a":"Server components (the default) run only on the server and can call Prisma; they ship no JavaScript. Files with `\"use client\"` — like the editor or billing form — run in the browser too and can use state and effects. We keep the client boundary small so less JS is shipped.","refs":["components/editor.tsx:1"]},{"topic":"Choices","q":"Why shadcn/ui and not Material UI?","a":"shadcn/ui copies Radix-based components into our repo, styled with Tailwind, so we own and can change every line, there's no runtime CSS-in-JS, and it works with server components. MUI would give more ready-made components faster, but with a Material look, a large dependency, and Emotion runtime styling. For a custom-branded SaaS, owning the components was the better trade.","refs":["components/ui/"]},{"topic":"Choices","q":"Why Prisma and not Drizzle or raw SQL?","a":"Prisma generates a fully typed client from one schema file, includes migrations, and has an official NextAuth adapter — all three are used here. Drizzle would be lighter and better for edge runtimes; raw SQL gives more control but no types. At this scale, developer speed won.","refs":["lib/db.ts","prisma/schema.prisma"]},{"topic":"Choices","q":"Why NextAuth instead of Clerk?","a":"NextAuth is free, self-hosted, stores users in our own DB via the Prisma adapter, and supports GitHub OAuth plus passwordless email. Clerk would be faster to set up and add MFA/orgs, but costs per user and keeps identity with a vendor.","refs":["lib/auth.ts"]},{"topic":"Choices","q":"Why Zod, and where is it used?","a":"In three places: API request bodies (`postCreateSchema`), client forms through `zodResolver`, and environment variables through t3-env. One schema yields runtime checks and TypeScript types, so client and server agree on the shape.","refs":["app/api/posts/route.ts:9","env.mjs"]},{"topic":"Security","q":"How are routes protected? Is middleware enough?","a":"Middleware redirects unauthenticated users for pages, but every API route still calls `getServerSession` and returns 403 without a session. That's defence in depth — middleware can be bypassed or misconfigured, so authorization belongs at the data access point too.","refs":["middleware.ts","app/api/posts/route.ts:45"]},{"topic":"Security","q":"How do you make sure a Stripe webhook is genuine?","a":"We read the raw body, take the `Stripe-Signature` header, and call `stripe.webhooks.constructEvent` with the webhook secret. If the signature doesn't match we return 400. Without that, anyone could fake a payment event.","refs":["app/api/webhooks/stripe/route.ts:15"]},{"topic":"Security","q":"Can a user edit someone else's post?","a":"The [postId] route checks that the post belongs to the session user before updating or deleting (`verifyCurrentUserHasAccessToPost`). The posts list also filters by `authorId: user.id`.","refs":["app/api/posts/[postId]/route.ts"]},{"topic":"Business logic","q":"How is the free-plan limit enforced?","a":"In POST /api/posts: if `getUserSubscriptionPlan` says not Pro, it counts the user's posts and throws `RequiresProPlanError` at 3, which maps to HTTP 402. Pro is derived from Stripe fields on the user with a one-day grace period after the period end.","refs":["app/api/posts/route.ts:52","lib/subscription.ts:27"]},{"topic":"React","q":"Why does the editor import Editor.js dynamically inside useCallback?","a":"Editor.js needs `window` and is heavy. Dynamic `import()` after mount keeps it out of the server render and the main bundle. `useCallback` keeps the init function stable so the effect doesn't re-run, and the cleanup destroys the instance to avoid duplicates under Strict Mode.","refs":["components/editor.tsx:35","components/editor.tsx:75"]},{"topic":"React","q":"Why is the Prisma client cached on `global` in development?","a":"Hot reload re-runs modules; a new PrismaClient each time opens new connection pools until the database refuses connections. Caching on `global` keeps one client across reloads. In production modules load once, so it's skipped.","refs":["lib/db.ts:9"]},{"topic":"Improvements","q":"What would you change if you continued this project today?","a":"Replace Contentlayer (unmaintained) with Velite or Content Collections; move mutations to Server Actions; turn on TypeScript strict mode (`lib/subscription.ts` has `@ts-nocheck`); handle `customer.subscription.deleted` in the webhook; add tests — there are none.","refs":["lib/subscription.ts:1","app/api/webhooks/stripe/route.ts"]},{"topic":"Scaling","q":"How would this scale, and what breaks first?","a":"Static pages scale on a CDN. Hot spots are the API routes doing a session lookup + plan lookup + count per request; you'd cache the plan in the JWT or session, add indexes on `authorId`, and use a pooled serverless-friendly connection (e.g. Prisma Accelerate or PgBouncer).","refs":["app/api/posts/route.ts"]}],"notes":["README says it's an experiment, not a starter template: several patterns were written before newer Next.js features (Server Actions) existed.","Scan flagged `nodemailer`, `sharp`, `shiki`, `react-editor-js` as declared but never imported — some are used indirectly (sharp by Next image), others look like leftovers.","No test runner is installed; commitlint + husky enforce commit messages only."]};
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rich = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const refs = (arr) => (arr && arr.length) ? `<div class="refs">${arr.map((r) => `<code>${esc(r)}</code>`).join("")}</div>` : "";
+const $ = (id) => document.getElementById(id);
+
+const R = REPORT || {};
+const meta = R.meta || {};
+const arch = R.architecture || { nodes: [], edges: [] };
+const decisions = R.decisions || [], concepts = R.concepts || [], flows = R.flows || [], interview = R.interview || [];
+
+document.title = (meta.repo || "Repo") + " · Why";
+$("title").textContent = meta.repo || "Repository";
+$("summary").innerHTML = rich(meta.summary || "");
+$("gen").textContent = meta.generatedAt || "";
+$("stack").innerHTML = (meta.stack || []).map((s) => `<span class="chip">${esc(s)}</span>`).join("");
+
+// ---- tabs ----
+const TABS = [
+  ["overview", "Overview", arch.nodes.length], ["decisions", "Decisions", decisions.length],
+  ["concepts", "Concepts", concepts.length], ["flows", "Flows", flows.length], ["interview", "Interview", interview.length],
+];
+$("tabs").innerHTML = TABS.map(([id, label, n], i) => `<button role="tab" data-tab="${id}" aria-selected="${i === 0}">${label}<span class="n">${n}</span></button>`).join("");
+function showTab(id) {
+  for (const [t] of TABS) $("tab-" + t).hidden = t !== id;
+  for (const b of $("tabs").children) b.setAttribute("aria-selected", b.dataset.tab === id);
+  try { localStorage.setItem("repo-why-tab", id); } catch {}
+}
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
+try { const t = localStorage.getItem("repo-why-tab"); if (t && TABS.some(([x]) => x === t)) showTab(t); } catch {}
+
+// ---- architecture graph (layered columns) ----
+const LAYERS = ["UI", "State", "API", "Service", "Data", "Infra", "External"];
+const LAYER_VAR = { UI: "--l-ui", State: "--l-state", API: "--l-api", Service: "--l-service", Data: "--l-data", Infra: "--l-infra", External: "--l-external" };
+(function drawGraph() {
+  const nodes = arch.nodes;
+  if (!nodes.length) { $("graph").innerHTML = `<p class="empty" style="padding:16px">No architecture nodes in report.json.</p>`; return; }
+  const cols = LAYERS.filter((l) => nodes.some((n) => (n.layer || "Service") === l));
+  const extra = [...new Set(nodes.map((n) => n.layer || "Service"))].filter((l) => !LAYERS.includes(l));
+  const order = [...cols, ...extra];
+  const W = 190, H = 46, GX = 70, GY = 22, PAD = 30, TOP = 40;
+  const pos = {};
+  let maxRows = 0;
+  order.forEach((layer, ci) => {
+    const inCol = nodes.filter((n) => (n.layer || "Service") === layer);
+    maxRows = Math.max(maxRows, inCol.length);
+    inCol.forEach((n, ri) => { pos[n.id] = { x: PAD + ci * (W + GX), y: TOP + ri * (H + GY), layer }; });
+  });
+  const width = PAD * 2 + order.length * W + (order.length - 1) * GX;
+  const height = TOP + maxRows * (H + GY) + PAD;
+  const color = (l) => `var(${LAYER_VAR[l] || "--l-infra"})`;
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Architecture diagram"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>`;
+  order.forEach((l, ci) => { svg += `<text class="layer-title" x="${PAD + ci * (W + GX)}" y="22">${esc(l)}</text>`; });
+  for (const e of arch.edges || []) {
+    const a = pos[e.from], b = pos[e.to];
+    if (!a || !b) continue;
+    let x1, y1, x2, y2, d;
+    if (a.x === b.x) {
+      x1 = a.x + W; y1 = a.y + H / 2; x2 = b.x + W; y2 = b.y + H / 2;
+      d = `M${x1} ${y1} C${x1 + 40} ${y1} ${x2 + 40} ${y2} ${x2} ${y2}`;
+    } else {
+      const fwd = b.x > a.x;
+      x1 = fwd ? a.x + W : a.x; y1 = a.y + H / 2; x2 = fwd ? b.x : b.x + W; y2 = b.y + H / 2;
+      const mx = (x1 + x2) / 2;
+      d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+    }
+    svg += `<g class="edge" data-from="${esc(e.from)}" data-to="${esc(e.to)}"><path d="${d}" marker-end="url(#arr)"/>`;
+    if (e.label) svg += `<text x="${(x1 + x2) / 2 + (a.x === b.x ? 34 : 0)}" y="${(y1 + y2) / 2 - 4}" text-anchor="middle">${esc(e.label)}</text>`;
+    svg += `</g>`;
+  }
+  for (const n of nodes) {
+    const p = pos[n.id];
+    const label = String(n.label || n.id);
+    const short = label.length > 24 ? label.slice(0, 23) + "…" : label;
+    svg += `<g class="node" data-id="${esc(n.id)}" tabindex="0"><rect x="${p.x}" y="${p.y}" width="${W}" height="${H}" rx="8" style="stroke:${color(p.layer)}"/><rect x="${p.x}" y="${p.y}" width="5" height="${H}" rx="2" style="fill:${color(p.layer)};stroke:none"/><text x="${p.x + 16}" y="${p.y + H / 2 + 4.5}">${esc(short)}</text><title>${esc(label)}</title></g>`;
+  }
+  svg += `</svg>`;
+  $("graph").innerHTML = svg;
+  $("legend").innerHTML = order.map((l) => `<span><i style="background:${color(l)}"></i>${esc(l)}</span>`).join("");
+  const select = (id) => {
+    const n = nodes.find((x) => x.id === id); if (!n) return;
+    document.querySelectorAll(".node").forEach((g) => g.classList.toggle("sel", g.dataset.id === id));
+    document.querySelectorAll(".edge").forEach((g) => g.classList.toggle("hi", g.dataset.from === id || g.dataset.to === id));
+    $("graph").querySelector("svg").classList.add("has-sel");
+    const out = (arch.edges || []).filter((e) => e.from === id).map((e) => `→ ${esc((nodes.find((x) => x.id === e.to) || {}).label || e.to)}${e.label ? ` <span class="muted">(${esc(e.label)})</span>` : ""}`);
+    const inn = (arch.edges || []).filter((e) => e.to === id).map((e) => `← ${esc((nodes.find((x) => x.id === e.from) || {}).label || e.from)}${e.label ? ` <span class="muted">(${esc(e.label)})</span>` : ""}`);
+    $("node-detail").innerHTML = `<div class="card-head"><h3>${esc(n.label)}</h3><span class="cat">${esc(n.layer || "")}</span></div><p>${rich(n.description || "")}</p>${[...inn, ...out].length ? `<div class="label">Connections</div><p>${[...inn, ...out].join("<br>")}</p>` : ""}${n.files?.length ? `<div class="label">Files</div>${refs(n.files)}` : ""}`;
+  };
+  $("graph").addEventListener("click", (e) => { const g = e.target.closest(".node"); if (g) select(g.dataset.id); });
+  $("graph").addEventListener("keydown", (e) => { const g = e.target.closest(".node"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(g.dataset.id); } });
+})();
+if ((R.notes || []).length) $("notes").innerHTML = `<h2>Notes</h2><div class="card"><ul style="margin:0;padding-left:18px">${R.notes.map((n) => `<li>${rich(n)}</li>`).join("")}</ul></div>`;
+
+// ---- decisions ----
+const cats = [...new Set(decisions.map((d) => d.category || "Other"))];
+let activeCat = null;
+function renderDecisions() {
+  $("cat-filter").innerHTML = [`<button class="chip" data-cat="" aria-pressed="${!activeCat}">All</button>`, ...cats.map((c) => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${activeCat === c}">${esc(c)}</button>`)].join("");
+  const list = decisions.filter((d) => !activeCat || (d.category || "Other") === activeCat);
+  $("decisions").innerHTML = list.length ? list.map((d) => `
+    <article class="card">
+      <div class="card-head"><h3><code>${esc(d.package)}</code></h3><span class="badge ${d.confidence === "evident" ? "evident" : "inferred"}">${d.confidence === "evident" ? "documented" : "inferred"}</span></div>
+      <div class="cat">${esc(d.category || "")}</div>
+      <div class="label">Role here</div><p>${rich(d.role)}</p>
+      <div class="label">Why</div><p>${rich(d.why)}</p>
+      ${d.alternatives?.length ? `<div class="label">Alternatives</div><ul class="alts">${d.alternatives.map((a) => `<li><strong>${esc(a.name)}</strong> — ${rich(a.tradeoff)}</li>`).join("")}</ul>` : ""}
+      ${d.wouldSwitchIf ? `<div class="label">Would switch if</div><p>${rich(d.wouldSwitchIf)}</p>` : ""}
+      ${refs(d.usedIn)}
+    </article>`).join("") : `<p class="empty">No decisions recorded.</p>`;
+}
+$("cat-filter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; activeCat = b.dataset.cat || null; renderDecisions(); });
+renderDecisions();
+
+// ---- concepts ----
+$("concepts").innerHTML = concepts.length ? concepts.map((c) => `
+  <article class="card">
+    <h3>${esc(c.name)}</h3>
+    <div class="label">What it is</div><p>${rich(c.explanation)}</p>
+    <div class="label">Why it's here</div><p>${rich(c.whyHere)}</p>
+    ${c.pitfall ? `<div class="label">Watch out</div><p>${rich(c.pitfall)}</p>` : ""}
+    ${refs(c.where)}
+  </article>`).join("") : `<p class="empty">No concepts recorded.</p>`;
+
+// ---- flows ----
+$("flows").innerHTML = flows.length ? flows.map((f) => `
+  <article class="card"><h3 style="margin-bottom:14px">${esc(f.title)}</h3>
+    <ol class="flow">${(f.steps || []).map((s) => `<li>${rich(s.text)}${s.file ? `<div class="refs"><code>${esc(s.file)}</code></div>` : ""}</li>`).join("")}</ol>
+  </article>`).join("") : `<p class="empty">No flows recorded.</p>`;
+
+// ---- interview ----
+const topics = [...new Set(interview.map((q) => q.topic || ""))];
+$("interview").innerHTML = interview.length ? topics.map((t) => `
+  ${t ? `<div class="label" style="margin-top:18px">${esc(t)}</div>` : ""}
+  ${interview.filter((q) => (q.topic || "") === t).map((q) => `<details class="qa"><summary>${rich(q.q)}</summary><p>${rich(q.a)}</p>${refs(q.refs)}</details>`).join("")}
+`).join("") : `<p class="empty">No questions recorded.</p>`;
+$("open-all").onclick = () => document.querySelectorAll("details.qa").forEach((d) => (d.open = true));
+$("close-all").onclick = () => document.querySelectorAll("details.qa").forEach((d) => (d.open = false));
+</script>
+</body>
+</html>

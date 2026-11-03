@@ -1,0 +1,311 @@
+{
+  "meta": {
+    "repo": "taxonomy",
+    "summary": "An example SaaS app by shadcn: a marketing site, MDX docs and blog, and a dashboard where signed-in users write posts in a block editor. Free users can create 3 posts; a Stripe subscription unlocks more. Built on the Next.js App Router with server components, Prisma, NextAuth and shadcn/ui.",
+    "stack": ["Next.js 13 (App Router)", "TypeScript", "Tailwind CSS", "shadcn/ui (Radix)", "NextAuth", "Prisma (MySQL/PlanetScale)", "Stripe", "Contentlayer (MDX)", "Editor.js", "Zod"],
+    "generatedAt": "2026-11-03"
+  },
+  "architecture": {
+    "nodes": [
+      { "id": "marketing", "label": "Marketing & docs pages", "layer": "UI", "description": "Static/SSG pages for the landing page, pricing, blog and docs. Content comes from MDX via Contentlayer.", "files": ["app/(marketing)/page.tsx", "app/(docs)/docs/[[...slug]]/page.tsx"] },
+      { "id": "dashboard", "label": "Dashboard pages", "layer": "UI", "description": "Server components that read the session and load the user's posts and billing state directly from the DB.", "files": ["app/(dashboard)/dashboard/page.tsx", "app/(dashboard)/dashboard/billing/page.tsx"] },
+      { "id": "editor", "label": "Post editor (client)", "layer": "UI", "description": "'use client' component that lazy-loads Editor.js and saves blocks through the posts API.", "files": ["components/editor.tsx"] },
+      { "id": "ui-kit", "label": "shadcn/ui components", "layer": "UI", "description": "Radix primitives styled with Tailwind + cva, copied into the repo so they can be edited.", "files": ["components/ui/button.tsx", "components/ui/dialog.tsx"] },
+      { "id": "middleware", "label": "Auth middleware", "layer": "Infra", "description": "Runs before requests: redirects signed-out users to /login and signed-in users away from auth pages.", "files": ["middleware.ts"] },
+      { "id": "api-posts", "label": "Posts API routes", "layer": "API", "description": "Route handlers that check the session, enforce the free-plan limit, validate with Zod and write with Prisma.", "files": ["app/api/posts/route.ts", "app/api/posts/[postId]/route.ts"] },
+      { "id": "api-billing", "label": "Billing API + webhook", "layer": "API", "description": "Creates Stripe Checkout / billing-portal sessions and receives Stripe webhooks to update the user's plan.", "files": ["app/api/users/stripe/route.ts", "app/api/webhooks/stripe/route.ts"] },
+      { "id": "auth", "label": "NextAuth config", "layer": "Service", "description": "GitHub OAuth + magic-link email (sent via Postmark), JWT sessions, Prisma adapter for users/accounts.", "files": ["lib/auth.ts", "app/api/auth/[...nextauth]/route.ts"] },
+      { "id": "subscription", "label": "Subscription logic", "layer": "Service", "description": "Decides whether a user is Pro from their Stripe price id and period end (with a 1-day grace period).", "files": ["lib/subscription.ts", "config/subscriptions.ts"] },
+      { "id": "env", "label": "Typed env (t3-env + Zod)", "layer": "Infra", "description": "Validates every environment variable at startup and separates server-only from public variables.", "files": ["env.mjs"] },
+      { "id": "db", "label": "Prisma client", "layer": "Data", "description": "Single Prisma client, cached on `global` in development so hot reload doesn't open new DB connections.", "files": ["lib/db.ts", "prisma/schema.prisma"] },
+      { "id": "content", "label": "MDX content", "layer": "Data", "description": "Markdown/MDX files compiled into typed data at build time by Contentlayer.", "files": ["content/", "contentlayer.config.js"] },
+      { "id": "stripe", "label": "Stripe", "layer": "External", "description": "Payments: checkout, subscriptions, billing portal, webhooks.", "files": ["lib/stripe.ts"] },
+      { "id": "github", "label": "GitHub OAuth / Postmark", "layer": "External", "description": "Identity provider and transactional email for magic links.", "files": ["lib/auth.ts"] }
+    ],
+    "edges": [
+      { "from": "marketing", "to": "content", "label": "reads at build" },
+      { "from": "dashboard", "to": "db", "label": "queries" },
+      { "from": "dashboard", "to": "auth", "label": "getCurrentUser" },
+      { "from": "editor", "to": "api-posts", "label": "PATCH" },
+      { "from": "middleware", "to": "auth", "label": "checks JWT" },
+      { "from": "api-posts", "to": "auth", "label": "session" },
+      { "from": "api-posts", "to": "subscription", "label": "plan limit" },
+      { "from": "api-posts", "to": "db", "label": "writes" },
+      { "from": "api-billing", "to": "stripe", "label": "sessions" },
+      { "from": "stripe", "to": "api-billing", "label": "webhook" },
+      { "from": "api-billing", "to": "db", "label": "updates plan" },
+      { "from": "subscription", "to": "db", "label": "reads" },
+      { "from": "auth", "to": "github", "label": "OAuth / email" },
+      { "from": "auth", "to": "db", "label": "adapter" }
+    ]
+  },
+  "decisions": [
+    {
+      "package": "next",
+      "category": "Framework",
+      "role": "Everything: routing via route groups like `(marketing)` and `(dashboard)`, server components that query the DB directly, API route handlers, middleware, static generation for docs.",
+      "usedIn": ["app/layout.tsx", "middleware.ts", "app/(docs)/docs/[[...slug]]/page.tsx:75"],
+      "why": "Evident from the README: the project exists to try out the App Router and server components. One framework covers the SEO-friendly marketing site and the authenticated app.",
+      "confidence": "evident",
+      "alternatives": [
+        { "name": "Remix / React Router 7", "tradeoff": "Loaders/actions give a similar full-stack model; no React Server Components, and the project's purpose was RSC." },
+        { "name": "Vite + React SPA + Express API", "tradeoff": "Simpler mental model, but you lose SSG for docs/SEO and must run a separate backend." },
+        { "name": "Astro + a React island for the dashboard", "tradeoff": "Great for the content pages; awkward for the authenticated app part." }
+      ],
+      "wouldSwitchIf": "The app became a pure client-side dashboard with no SEO needs, or had to run outside a Node/Vercel environment."
+    },
+    {
+      "package": "@radix-ui/* + class-variance-authority + tailwind-merge",
+      "category": "UI",
+      "role": "The shadcn/ui component set: accessible Radix primitives, styled with Tailwind, with variants declared through `cva` and merged with `cn()`.",
+      "usedIn": ["components/ui/button.tsx", "components/ui/dialog.tsx", "lib/utils.ts"],
+      "why": "Evident: the author of this repo is the author of shadcn/ui. The components live in the repo, so they can be changed freely and work with server components.",
+      "confidence": "evident",
+      "alternatives": [
+        { "name": "Material UI", "tradeoff": "Far more ready-made components (data grid, date pickers) and theming; Material look is hard to escape, ships as a dependency and relies on Emotion's runtime CSS." },
+        { "name": "Chakra UI / Mantine", "tradeoff": "Complete and quick to use; less control over markup, and runtime styling historically clashed with RSC." },
+        { "name": "Headless UI", "tradeoff": "Same unstyled idea from the Tailwind team, but fewer primitives." }
+      ],
+      "wouldSwitchIf": "A team needed many complex widgets (enterprise tables, schedulers) immediately and didn't care about a custom look."
+    },
+    {
+      "package": "tailwindcss",
+      "category": "Styling",
+      "role": "All styling, including dark mode and the typography plugin for MDX pages.",
+      "usedIn": ["tailwind.config.js", "styles/globals.css"],
+      "why": "Likely because utility classes pair naturally with shadcn/ui, produce zero runtime CSS, and work in server components.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "CSS Modules", "tradeoff": "Plain scoped CSS, zero runtime; no built-in design tokens and more naming." },
+        { "name": "styled-components", "tradeoff": "Dynamic props-based styles, but runtime cost and needs client components in the App Router." }
+      ],
+      "wouldSwitchIf": "Designers wanted to hand over plain CSS, or the team strongly disliked long class lists."
+    },
+    {
+      "package": "next-auth",
+      "category": "Authentication",
+      "role": "GitHub OAuth and passwordless magic-link email, JWT sessions, Prisma adapter for persistence; used by middleware, server components and API routes.",
+      "usedIn": ["lib/auth.ts", "middleware.ts", "app/api/posts/route.ts:1"],
+      "why": "Likely because it is free, self-hosted, integrates directly with Next and Prisma, and supports both OAuth and email links without storing passwords.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "Clerk", "tradeoff": "Pre-built UI, MFA, organisations in minutes; paid per active user and data lives with a vendor." },
+        { "name": "Supabase Auth / Firebase Auth", "tradeoff": "Good if you also adopt their database; ties you to their platform." },
+        { "name": "Custom (Lucia-style) sessions", "tradeoff": "Total control; you own security-critical code." }
+      ],
+      "wouldSwitchIf": "Enterprise requirements (SSO/SAML, MFA, org management) appeared and buying beat building."
+    },
+    {
+      "package": "@prisma/client",
+      "category": "ORM / database",
+      "role": "All data access: users, accounts, sessions, posts, Stripe fields. Schema in `prisma/schema.prisma`.",
+      "usedIn": ["lib/db.ts", "app/api/posts/route.ts", "lib/subscription.ts"],
+      "why": "Likely chosen for type-safe queries generated from one schema file, built-in migrations, and the official NextAuth adapter.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "Drizzle ORM", "tradeoff": "Lighter, SQL-like, edge-friendly; fewer conveniences, and it was less mature when this repo was written." },
+        { "name": "Kysely / raw SQL", "tradeoff": "Full control and speed; more code, less schema tooling." },
+        { "name": "Supabase client", "tradeoff": "Skip the ORM entirely and use Postgres + row-level security." }
+      ],
+      "wouldSwitchIf": "Deploying API routes to an edge runtime, or Prisma's query engine size became a cold-start problem."
+    },
+    {
+      "package": "zod",
+      "category": "Validation",
+      "role": "Validates request bodies and route params in API handlers, form input on the client via `zodResolver`, and environment variables in `env.mjs`.",
+      "usedIn": ["app/api/posts/route.ts:9", "lib/validations/post.ts", "env.mjs"],
+      "why": "Likely because one schema gives both runtime validation and the TypeScript type, shared between client form and server route.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "Yup", "tradeoff": "Similar API, weaker type inference." },
+        { "name": "Valibot", "tradeoff": "Much smaller bundle; smaller ecosystem." }
+      ],
+      "wouldSwitchIf": "Client bundle size became critical (Valibot), or the team standardised on another schema tool."
+    },
+    {
+      "package": "react-hook-form",
+      "category": "Forms",
+      "role": "Manages the title field in the editor and the auth/user forms, validated by Zod resolvers.",
+      "usedIn": ["components/editor.tsx", "components/user-auth-form.tsx"],
+      "why": "Likely because uncontrolled inputs mean fewer re-renders and it plugs straight into Zod.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "Formik", "tradeoff": "Controlled inputs, more re-renders, less active." },
+        { "name": "Server Actions + useFormState", "tradeoff": "No library and progressive enhancement; newer than this repo." }
+      ],
+      "wouldSwitchIf": "Forms moved fully to server actions."
+    },
+    {
+      "package": "stripe",
+      "category": "Payments",
+      "role": "Creates checkout and billing-portal sessions; a webhook verifies signatures and writes subscription data onto the user.",
+      "usedIn": ["lib/stripe.ts", "app/api/users/stripe/route.ts:35", "app/api/webhooks/stripe/route.ts:15"],
+      "why": "Likely the default choice for SaaS subscriptions: hosted checkout, hosted billing portal, and reliable webhooks mean no card data touches the app.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "Lemon Squeezy / Paddle", "tradeoff": "Merchant of record handles global sales tax; higher fees, less flexibility." },
+        { "name": "Razorpay / regional gateways", "tradeoff": "Better local payment methods in some markets." }
+      ],
+      "wouldSwitchIf": "Selling globally as a solo founder and wanting tax compliance handled for you."
+    },
+    {
+      "package": "contentlayer",
+      "category": "Content",
+      "role": "Turns MDX in `content/` into typed JSON at build time for docs, guides, blog and pages.",
+      "usedIn": ["contentlayer.config.js", "app/(docs)/docs/[[...slug]]/page.tsx"],
+      "why": "Likely because it gives type-safe access to MDX documents with computed fields (slug, URL) and fast rebuilds.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "next-mdx-remote / @next/mdx", "tradeoff": "Fewer abstractions; you write the loading and typing yourself." },
+        { "name": "Velite / Content Collections", "tradeoff": "Maintained successors with the same idea — Contentlayer is no longer actively maintained." },
+        { "name": "Headless CMS (Sanity, Contentful)", "tradeoff": "Non-developers can edit; adds a service and cost." }
+      ],
+      "wouldSwitchIf": "Today — because Contentlayer is unmaintained — or when non-developers need to edit content."
+    },
+    {
+      "package": "@editorjs/*",
+      "category": "Rich text editor",
+      "role": "Block-based post editor; plugins for headers, lists, code, tables, embeds; content saved as JSON blocks.",
+      "usedIn": ["components/editor.tsx:36"],
+      "why": "Likely because block JSON is easy to store and render, and it provides a Notion-like feel with little code.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "Tiptap", "tradeoff": "Headless ProseMirror editor, very customisable and React-friendly; more setup." },
+        { "name": "Lexical", "tradeoff": "Meta's fast, extensible editor; lower-level API." }
+      ],
+      "wouldSwitchIf": "Needing collaborative editing or deep React integration (Tiptap + Yjs)."
+    },
+    {
+      "package": "@t3-oss/env-nextjs",
+      "category": "Config",
+      "role": "Validates environment variables with Zod and prevents server secrets leaking to the client.",
+      "usedIn": ["env.mjs:1"],
+      "why": "Likely to fail fast at startup on a missing secret instead of at the first request that needs it.",
+      "confidence": "inferred",
+      "alternatives": [
+        { "name": "Plain process.env", "tradeoff": "No dependency; typos and missing values surface at runtime." }
+      ],
+      "wouldSwitchIf": "Never really — it's cheap insurance."
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Server vs client components",
+      "where": ["components/editor.tsx:1", "components/billing-form.tsx:1", "app/(dashboard)/dashboard/page.tsx"],
+      "explanation": "In the App Router every component renders on the server by default and ships no JS. A file starting with `\"use client\"` becomes a client component that can use state, effects and browser APIs.",
+      "whyHere": "Dashboard pages query Prisma directly on the server; only interactive pieces (editor, billing form, dropdowns) are client components — 42 files carry the directive.",
+      "pitfall": "You can't import server-only code (like `lib/db`) into a client component, and props passed to client components must be serialisable."
+    },
+    {
+      "name": "Code splitting with dynamic import()",
+      "where": ["components/editor.tsx:36"],
+      "explanation": "`await import(\"module\")` loads a module only when that line runs, so it is split into a separate chunk instead of the main bundle.",
+      "whyHere": "Editor.js and its 7 plugins are heavy and touch `window`; loading them only after mount keeps them off every other page and avoids SSR errors.",
+      "pitfall": "Forgetting the mount guard: importing a browser-only library during server rendering crashes."
+    },
+    {
+      "name": "useCallback + useEffect with cleanup",
+      "where": ["components/editor.tsx:35", "components/editor.tsx:75"],
+      "explanation": "`useCallback` keeps the same function identity between renders; the effect's returned function runs on unmount.",
+      "whyHere": "`initializeEditor` is memoised so the effect doesn't re-run every render, and the cleanup calls `editor.destroy()` so a second editor isn't created (e.g. in React Strict Mode).",
+      "pitfall": "Missing cleanup → duplicate editors and memory leaks; wrong dependency array → stale `post`."
+    },
+    {
+      "name": "useRef for imperative instances",
+      "where": ["components/editor.tsx:30"],
+      "explanation": "A ref holds a mutable value that survives renders without causing re-renders.",
+      "whyHere": "Stores the Editor.js instance so `onSubmit` can call `ref.current.save()`.",
+      "pitfall": "Storing it in state instead would trigger re-renders and could re-initialise the editor."
+    },
+    {
+      "name": "Middleware-based route protection",
+      "where": ["middleware.ts:5"],
+      "explanation": "Next.js middleware runs before a route renders and can redirect or rewrite.",
+      "whyHere": "Reads the NextAuth JWT; signed-out users go to `/login?from=…`, signed-in users are bounced off login/register to `/dashboard`.",
+      "pitfall": "Middleware is a convenience, not the only guard — the API routes still call `getServerSession` themselves, which is correct."
+    },
+    {
+      "name": "Schema validation at the API boundary",
+      "where": ["app/api/posts/route.ts:9", "app/api/posts/route.ts:62"],
+      "explanation": "Parse untrusted input against a schema; on failure return a 422 with the issues.",
+      "whyHere": "`postCreateSchema.parse(json)` guarantees title/content shape before Prisma sees it; `ZodError` maps to HTTP 422.",
+      "pitfall": "Using `parse` without catching `ZodError` turns bad input into 500s."
+    },
+    {
+      "name": "Static generation (generateStaticParams)",
+      "where": ["app/(docs)/docs/[[...slug]]/page.tsx:75", "app/(marketing)/[...slug]/page.tsx:72"],
+      "explanation": "Tells Next which dynamic routes to pre-render to HTML at build time.",
+      "whyHere": "Docs, guides and blog pages come from MDX, so they are built once and served as static files — fast and SEO friendly.",
+      "pitfall": "New content requires a rebuild unless you add revalidation."
+    },
+    {
+      "name": "Webhook signature verification",
+      "where": ["app/api/webhooks/stripe/route.ts:15"],
+      "explanation": "Payment providers sign webhook payloads; the server recomputes the signature with a shared secret to prove the request is genuine.",
+      "whyHere": "`stripe.webhooks.constructEvent(body, signature, secret)` — the raw body is read with `req.text()` because parsing JSON first would break the signature.",
+      "pitfall": "Skipping verification lets anyone POST a fake 'payment succeeded' event and grant themselves Pro."
+    },
+    {
+      "name": "Singleton DB client in development",
+      "where": ["lib/db.ts:9"],
+      "explanation": "Store one instance on `global` so it survives module reloads.",
+      "whyHere": "Next's hot reload re-executes modules; without caching, every edit would open a new Prisma connection pool and exhaust the database.",
+      "pitfall": "Only do this in development — in production a module is loaded once anyway."
+    },
+    {
+      "name": "IntersectionObserver (active table of contents)",
+      "where": ["components/toc.tsx:44"],
+      "explanation": "Browser API that reports when elements enter or leave the viewport, without scroll listeners.",
+      "whyHere": "Highlights the docs heading currently on screen, inside the custom hook `useActiveItem`.",
+      "pitfall": "Disconnect the observer in the effect cleanup."
+    }
+  ],
+  "flows": [
+    {
+      "title": "Free user creates a post",
+      "steps": [
+        { "text": "Middleware sees a valid JWT and lets the request reach /dashboard", "file": "middleware.ts" },
+        { "text": "User clicks 'New post'; the client sends POST /api/posts", "file": "components/post-create-button.tsx" },
+        { "text": "Route handler loads the session; no session → 403", "file": "app/api/posts/route.ts:45" },
+        { "text": "Checks the plan; a free user with 3 posts gets 402 'Requires Pro Plan'", "file": "app/api/posts/route.ts:52" },
+        { "text": "Body validated with Zod, post created with Prisma, id returned", "file": "app/api/posts/route.ts:62" },
+        { "text": "Client navigates to the editor, which lazy-loads Editor.js", "file": "components/editor.tsx:36" },
+        { "text": "Save: editor blocks + title sent with PATCH /api/posts/[postId]", "file": "components/editor.tsx:89" }
+      ]
+    },
+    {
+      "title": "User upgrades to Pro",
+      "steps": [
+        { "text": "Billing page shows the current plan computed from Stripe fields on the user", "file": "lib/subscription.ts" },
+        { "text": "Billing form calls GET /api/users/stripe", "file": "components/billing-form.tsx" },
+        { "text": "Server creates a Stripe Checkout session (or billing-portal session if already Pro) and returns its URL", "file": "app/api/users/stripe/route.ts:35" },
+        { "text": "User pays on Stripe's hosted page", "file": "" },
+        { "text": "Stripe calls the webhook; signature verified", "file": "app/api/webhooks/stripe/route.ts:15" },
+        { "text": "checkout.session.completed → subscription id, customer id, price and period end saved on the user", "file": "app/api/webhooks/stripe/route.ts:28" },
+        { "text": "Next request: getUserSubscriptionPlan says isPro, post limit removed", "file": "lib/subscription.ts:27" }
+      ]
+    }
+  ],
+  "interview": [
+    { "topic": "Architecture", "q": "Walk me through the architecture of this app.", "a": "It's a single Next.js App Router project split by route groups: `(marketing)` and `(docs)` are statically generated from MDX via Contentlayer; `(dashboard)` and `(editor)` are authenticated. Server components read Prisma directly; mutations go through route handlers under `app/api`. NextAuth handles identity, Stripe handles billing via checkout + webhooks, and middleware gates routes.", "refs": ["app/", "middleware.ts", "lib/auth.ts"] },
+    { "topic": "Architecture", "q": "Why Next.js instead of a React SPA with a separate Express backend?", "a": "Half the product is SEO content (landing, docs, blog) that benefits from static generation, and the other half needs a small authenticated API. Next covers both in one deploy, and server components let dashboard pages query the DB with no extra API layer. A SPA + Express would mean two deployments and client-side rendering for the marketing pages.", "refs": ["app/(docs)/docs/[[...slug]]/page.tsx:75"] },
+    { "topic": "Architecture", "q": "What's the difference between a server and a client component here?", "a": "Server components (the default) run only on the server and can call Prisma; they ship no JavaScript. Files with `\"use client\"` — like the editor or billing form — run in the browser too and can use state and effects. We keep the client boundary small so less JS is shipped.", "refs": ["components/editor.tsx:1"] },
+    { "topic": "Choices", "q": "Why shadcn/ui and not Material UI?", "a": "shadcn/ui copies Radix-based components into our repo, styled with Tailwind, so we own and can change every line, there's no runtime CSS-in-JS, and it works with server components. MUI would give more ready-made components faster, but with a Material look, a large dependency, and Emotion runtime styling. For a custom-branded SaaS, owning the components was the better trade.", "refs": ["components/ui/"] },
+    { "topic": "Choices", "q": "Why Prisma and not Drizzle or raw SQL?", "a": "Prisma generates a fully typed client from one schema file, includes migrations, and has an official NextAuth adapter — all three are used here. Drizzle would be lighter and better for edge runtimes; raw SQL gives more control but no types. At this scale, developer speed won.", "refs": ["lib/db.ts", "prisma/schema.prisma"] },
+    { "topic": "Choices", "q": "Why NextAuth instead of Clerk?", "a": "NextAuth is free, self-hosted, stores users in our own DB via the Prisma adapter, and supports GitHub OAuth plus passwordless email. Clerk would be faster to set up and add MFA/orgs, but costs per user and keeps identity with a vendor.", "refs": ["lib/auth.ts"] },
+    { "topic": "Choices", "q": "Why Zod, and where is it used?", "a": "In three places: API request bodies (`postCreateSchema`), client forms through `zodResolver`, and environment variables through t3-env. One schema yields runtime checks and TypeScript types, so client and server agree on the shape.", "refs": ["app/api/posts/route.ts:9", "env.mjs"] },
+    { "topic": "Security", "q": "How are routes protected? Is middleware enough?", "a": "Middleware redirects unauthenticated users for pages, but every API route still calls `getServerSession` and returns 403 without a session. That's defence in depth — middleware can be bypassed or misconfigured, so authorization belongs at the data access point too.", "refs": ["middleware.ts", "app/api/posts/route.ts:45"] },
+    { "topic": "Security", "q": "How do you make sure a Stripe webhook is genuine?", "a": "We read the raw body, take the `Stripe-Signature` header, and call `stripe.webhooks.constructEvent` with the webhook secret. If the signature doesn't match we return 400. Without that, anyone could fake a payment event.", "refs": ["app/api/webhooks/stripe/route.ts:15"] },
+    { "topic": "Security", "q": "Can a user edit someone else's post?", "a": "The [postId] route checks that the post belongs to the session user before updating or deleting (`verifyCurrentUserHasAccessToPost`). The posts list also filters by `authorId: user.id`.", "refs": ["app/api/posts/[postId]/route.ts"] },
+    { "topic": "Business logic", "q": "How is the free-plan limit enforced?", "a": "In POST /api/posts: if `getUserSubscriptionPlan` says not Pro, it counts the user's posts and throws `RequiresProPlanError` at 3, which maps to HTTP 402. Pro is derived from Stripe fields on the user with a one-day grace period after the period end.", "refs": ["app/api/posts/route.ts:52", "lib/subscription.ts:27"] },
+    { "topic": "React", "q": "Why does the editor import Editor.js dynamically inside useCallback?", "a": "Editor.js needs `window` and is heavy. Dynamic `import()` after mount keeps it out of the server render and the main bundle. `useCallback` keeps the init function stable so the effect doesn't re-run, and the cleanup destroys the instance to avoid duplicates under Strict Mode.", "refs": ["components/editor.tsx:35", "components/editor.tsx:75"] },
+    { "topic": "React", "q": "Why is the Prisma client cached on `global` in development?", "a": "Hot reload re-runs modules; a new PrismaClient each time opens new connection pools until the database refuses connections. Caching on `global` keeps one client across reloads. In production modules load once, so it's skipped.", "refs": ["lib/db.ts:9"] },
+    { "topic": "Improvements", "q": "What would you change if you continued this project today?", "a": "Replace Contentlayer (unmaintained) with Velite or Content Collections; move mutations to Server Actions; turn on TypeScript strict mode (`lib/subscription.ts` has `@ts-nocheck`); handle `customer.subscription.deleted` in the webhook; add tests — there are none.", "refs": ["lib/subscription.ts:1", "app/api/webhooks/stripe/route.ts"] },
+    { "topic": "Scaling", "q": "How would this scale, and what breaks first?", "a": "Static pages scale on a CDN. Hot spots are the API routes doing a session lookup + plan lookup + count per request; you'd cache the plan in the JWT or session, add indexes on `authorId`, and use a pooled serverless-friendly connection (e.g. Prisma Accelerate or PgBouncer).", "refs": ["app/api/posts/route.ts"] }
+  ],
+  "notes": [
+    "README says it's an experiment, not a starter template: several patterns were written before newer Next.js features (Server Actions) existed.",
+    "Scan flagged `nodemailer`, `sharp`, `shiki`, `react-editor-js` as declared but never imported — some are used indirectly (sharp by Next image), others look like leftovers.",
+    "No test runner is installed; commitlint + husky enforce commit messages only."
+  ]
+}

@@ -1,0 +1,801 @@
+{
+  "_about": "Starter knowledge for decision cards. Keys are package names; 'prefixes' match scoped families. Adapt every entry to the actual repo — this is a head start, not the answer.",
+  "packages": {
+    "next": {
+      "category": "Framework",
+      "what": "React meta-framework: file-based routing, server components, SSR/SSG/ISR, API routes, image/font optimisation.",
+      "pickWhen": "SEO matters, you want server rendering or a backend-for-frontend in the same repo, and deploying to Vercel or a Node host is fine.",
+      "alternatives": [
+        { "name": "Remix / React Router 7", "tradeoff": "Web-standards loaders/actions and nested routes; smaller ecosystem than Next, no RSC-first model." },
+        { "name": "Vite + React (SPA)", "tradeoff": "Simplest mental model and fastest dev server; no SSR/SEO out of the box, you build routing and data loading yourself." },
+        { "name": "Astro", "tradeoff": "Ships almost no JS for content sites (islands); weaker fit for highly interactive apps." },
+        { "name": "Nuxt (Vue) / SvelteKit", "tradeoff": "Same feature set in another UI framework; switching cost is the team's React knowledge and React-only libraries." }
+      ]
+    },
+    "react": {
+      "category": "UI library",
+      "what": "Component-based UI library with hooks and a virtual DOM / concurrent renderer.",
+      "pickWhen": "Largest ecosystem and hiring pool; most UI kits and tooling target it first.",
+      "alternatives": [
+        { "name": "Vue", "tradeoff": "Gentler learning curve, built-in reactivity and SFCs; smaller ecosystem." },
+        { "name": "Svelte", "tradeoff": "Compiler, less runtime and boilerplate; smaller ecosystem and job market." },
+        { "name": "Solid", "tradeoff": "JSX with fine-grained signals, very fast; much smaller community." },
+        { "name": "Angular", "tradeoff": "Batteries-included and opinionated (DI, RxJS); heavier, more ceremony." }
+      ]
+    },
+    "vue": {
+      "category": "UI library",
+      "what": "Progressive UI framework with reactive data and single-file components.",
+      "pickWhen": "Team prefers templates and built-in reactivity over JSX; incremental adoption.",
+      "alternatives": [
+        { "name": "React", "tradeoff": "Bigger ecosystem and hiring pool; more choices to make yourself." },
+        { "name": "Svelte", "tradeoff": "Less runtime, compiler-driven; smaller ecosystem." }
+      ]
+    },
+    "nuxt": {
+      "category": "Framework",
+      "what": "Vue meta-framework: SSR/SSG, file routing, auto-imports, server routes (Nitro).",
+      "pickWhen": "Vue team needing SEO/SSR and a full-stack setup.",
+      "alternatives": [
+        { "name": "Next.js", "tradeoff": "React equivalent with a larger ecosystem." },
+        { "name": "Vite + Vue SPA", "tradeoff": "Simpler, no SSR." }
+      ]
+    },
+    "@sveltejs/kit": {
+      "category": "Framework",
+      "what": "Svelte meta-framework with SSR, file routing, form actions.",
+      "pickWhen": "Want minimal JS and a compiler-first framework with full-stack features.",
+      "alternatives": [
+        { "name": "Next.js", "tradeoff": "Bigger ecosystem, React." },
+        { "name": "Astro", "tradeoff": "Better for content-heavy, low-interactivity sites." }
+      ]
+    },
+    "astro": {
+      "category": "Framework",
+      "what": "Content-first framework that renders HTML and hydrates interactive 'islands' only where needed.",
+      "pickWhen": "Docs, blogs, marketing sites where performance and SEO beat interactivity.",
+      "alternatives": [
+        { "name": "Next.js", "tradeoff": "Better for app-like interactivity; ships more JS." },
+        { "name": "Eleventy / Hugo", "tradeoff": "Pure static generators, even simpler, no component islands." }
+      ]
+    },
+    "@angular/core": {
+      "category": "Framework",
+      "what": "Full framework: components, DI, router, forms, HTTP, RxJS.",
+      "pickWhen": "Large enterprise teams wanting one opinionated, consistent way to do everything.",
+      "alternatives": [
+        { "name": "React + libraries", "tradeoff": "More flexible and lighter; you assemble and maintain the stack." },
+        { "name": "Vue", "tradeoff": "Lighter, easier to learn, less enforced structure." }
+      ]
+    },
+    "vite": {
+      "category": "Build tool",
+      "what": "Dev server using native ES modules + Rollup/Rolldown production builds; very fast HMR.",
+      "pickWhen": "Default for SPAs and libraries in 2024+.",
+      "alternatives": [
+        { "name": "webpack", "tradeoff": "Most configurable, huge plugin ecosystem; slower and more config." },
+        { "name": "Turbopack / Rspack", "tradeoff": "Rust-based and fast; Turbopack is tied to Next, Rspack is webpack-compatible." },
+        { "name": "Parcel", "tradeoff": "Zero-config; less control." }
+      ]
+    },
+    "webpack": {
+      "category": "Build tool",
+      "what": "Module bundler with loaders/plugins for every asset type.",
+      "pickWhen": "Legacy projects or very custom build pipelines.",
+      "alternatives": [
+        { "name": "Vite", "tradeoff": "Much faster dev experience, less config; some exotic webpack plugins have no equivalent." },
+        { "name": "Rspack", "tradeoff": "Drop-in faster webpack replacement." }
+      ]
+    },
+    "typescript": {
+      "category": "Language",
+      "what": "Static types for JavaScript, checked at build time.",
+      "pickWhen": "Almost always for non-trivial apps: safer refactors, editor autocompletion, self-documenting APIs.",
+      "alternatives": [
+        { "name": "JavaScript + JSDoc", "tradeoff": "No build step for types, lighter; weaker guarantees and tooling." }
+      ]
+    },
+    "tailwindcss": {
+      "category": "Styling",
+      "what": "Utility-first CSS: style with classes like `flex p-4 text-sm`, unused CSS purged at build.",
+      "pickWhen": "Fast iteration, consistent design tokens, no naming of CSS classes, tiny production CSS.",
+      "alternatives": [
+        { "name": "CSS Modules", "tradeoff": "Plain CSS, scoped per component, zero runtime; more files and naming, no design-token system by default." },
+        { "name": "styled-components / Emotion", "tradeoff": "CSS-in-JS with dynamic props; runtime cost and friction with React Server Components." },
+        { "name": "vanilla-extract / Panda CSS", "tradeoff": "Type-safe, zero-runtime CSS-in-TS; more setup, smaller community." },
+        { "name": "Sass", "tradeoff": "Variables/mixins on top of CSS; global-by-default unless combined with modules." }
+      ]
+    },
+    "styled-components": {
+      "category": "Styling",
+      "what": "CSS-in-JS: components with styles defined in tagged template literals, props-driven styling.",
+      "pickWhen": "Heavily dynamic, theme-driven styling in a client-rendered React app.",
+      "alternatives": [
+        { "name": "Tailwind CSS", "tradeoff": "No runtime, smaller CSS, works with RSC; class-heavy markup." },
+        { "name": "CSS Modules", "tradeoff": "Zero runtime, plain CSS; less dynamic." },
+        { "name": "vanilla-extract", "tradeoff": "Zero-runtime CSS-in-TS with type safety." }
+      ]
+    },
+    "@emotion/react": {
+      "category": "Styling",
+      "what": "CSS-in-JS library (the engine behind MUI v5).",
+      "pickWhen": "Comes with MUI, or you need dynamic runtime styles.",
+      "alternatives": [
+        { "name": "Tailwind CSS", "tradeoff": "No runtime, RSC friendly." },
+        { "name": "CSS Modules", "tradeoff": "Zero runtime, plain CSS." }
+      ]
+    },
+    "sass": {
+      "category": "Styling",
+      "what": "CSS preprocessor: variables, nesting, mixins.",
+      "pickWhen": "Existing SCSS codebase or design system; team comfortable with classic CSS.",
+      "alternatives": [
+        { "name": "Modern CSS (nesting, custom properties)", "tradeoff": "Covers most Sass features natively now." },
+        { "name": "Tailwind CSS", "tradeoff": "Utility-first, design tokens built in." }
+      ]
+    },
+    "@mui/material": {
+      "category": "UI component library",
+      "what": "Material Design component library: complete, themeable, installed as a dependency.",
+      "pickWhen": "Need a large set of polished components fast (data grid, date pickers), admin/internal tools, Material look is acceptable.",
+      "alternatives": [
+        { "name": "shadcn/ui (Radix + Tailwind)", "tradeoff": "Code copied into your repo, fully ownable and custom-looking; fewer complex components, you maintain them." },
+        { "name": "Chakra UI / Mantine", "tradeoff": "Similar completeness with a less opinionated look; Mantine has many hooks and components." },
+        { "name": "Ant Design", "tradeoff": "Very rich for enterprise dashboards; strong visual identity, heavy." }
+      ]
+    },
+    "@chakra-ui/react": {
+      "category": "UI component library",
+      "what": "Accessible, themeable React component library with style props.",
+      "pickWhen": "Quick, accessible UI with a neutral look and easy theming.",
+      "alternatives": [
+        { "name": "shadcn/ui", "tradeoff": "Owned code, Tailwind-based, RSC friendly." },
+        { "name": "MUI", "tradeoff": "More components (data grid, pickers), Material look." },
+        { "name": "Mantine", "tradeoff": "More components and hooks out of the box." }
+      ]
+    },
+    "@mantine/core": {
+      "category": "UI component library",
+      "what": "Large React component + hooks library.",
+      "pickWhen": "Want many ready components and utility hooks with minimal setup.",
+      "alternatives": [
+        { "name": "shadcn/ui", "tradeoff": "Own the code, Tailwind styling." },
+        { "name": "MUI", "tradeoff": "Larger ecosystem, Material look." }
+      ]
+    },
+    "antd": {
+      "category": "UI component library",
+      "what": "Enterprise-grade React components (tables, forms, layouts) from Ant Group.",
+      "pickWhen": "Data-heavy admin dashboards that need complex tables and forms quickly.",
+      "alternatives": [
+        { "name": "MUI", "tradeoff": "Similar breadth, Material look." },
+        { "name": "shadcn/ui + TanStack Table", "tradeoff": "Custom look and full control; more assembly." }
+      ]
+    },
+    "@headlessui/react": {
+      "category": "UI primitives",
+      "what": "Unstyled, accessible components from the Tailwind team.",
+      "pickWhen": "Tailwind project needing accessible menus/dialogs with your own styles.",
+      "alternatives": [
+        { "name": "Radix UI", "tradeoff": "More primitives; basis of shadcn/ui." },
+        { "name": "React Aria", "tradeoff": "Most thorough accessibility and i18n; more verbose." }
+      ]
+    },
+    "class-variance-authority": {
+      "category": "Styling helper",
+      "what": "Defines component variants (size, intent) as typed Tailwind class maps. Signature of shadcn/ui.",
+      "pickWhen": "Building a design system on Tailwind with variant props.",
+      "alternatives": [
+        { "name": "tailwind-variants", "tradeoff": "Similar, adds slots and responsive variants." },
+        { "name": "Hand-written conditionals", "tradeoff": "No dependency; gets messy and untyped." }
+      ]
+    },
+    "tailwind-merge": {
+      "category": "Styling helper",
+      "what": "Merges Tailwind classes so later ones win (`p-2` + `p-4` → `p-4`). Used inside shadcn's `cn()` helper.",
+      "pickWhen": "Components accept a `className` override prop.",
+      "alternatives": [
+        { "name": "clsx alone", "tradeoff": "Joins classes but does not resolve conflicts." }
+      ]
+    },
+    "clsx": {
+      "category": "Styling helper",
+      "what": "Tiny helper to build className strings conditionally.",
+      "pickWhen": "Any conditional class logic.",
+      "alternatives": [
+        { "name": "classnames", "tradeoff": "Older equivalent, slightly larger." },
+        { "name": "Template strings", "tradeoff": "No dependency; error-prone with conditions." }
+      ]
+    },
+    "lucide-react": {
+      "category": "Icons",
+      "what": "Tree-shakeable SVG icon set (fork of Feather). Default icons of shadcn/ui.",
+      "pickWhen": "Consistent, lightweight icons as React components.",
+      "alternatives": [
+        { "name": "react-icons", "tradeoff": "Many icon sets in one package; easy to bloat the bundle." },
+        { "name": "Heroicons / Phosphor / Iconify", "tradeoff": "Different styles; Iconify gives access to 200k icons on demand." }
+      ]
+    },
+    "framer-motion": {
+      "category": "Animation",
+      "what": "Declarative React animation: `<motion.div animate>`, layout animations, gestures, exit animations.",
+      "pickWhen": "UI micro-interactions, page transitions, scroll reveals in React.",
+      "alternatives": [
+        { "name": "CSS transitions / animations", "tradeoff": "Zero JS, fastest; hard for exit/layout animations and sequencing." },
+        { "name": "GSAP", "tradeoff": "Most powerful timelines and scroll control; imperative API." },
+        { "name": "React Spring", "tradeoff": "Physics-based springs; less batteries-included." }
+      ]
+    },
+    "motion": {
+      "category": "Animation",
+      "what": "The renamed successor of framer-motion (same API, plus vanilla JS support).",
+      "pickWhen": "Same as framer-motion; newer projects.",
+      "alternatives": [
+        { "name": "GSAP", "tradeoff": "Advanced timelines; imperative." },
+        { "name": "CSS animations", "tradeoff": "No JS, limited sequencing." }
+      ]
+    },
+    "gsap": {
+      "category": "Animation",
+      "what": "Professional JS animation library with timelines and ScrollTrigger.",
+      "pickWhen": "Complex, choreographed or scroll-driven animations.",
+      "alternatives": [
+        { "name": "Motion (framer-motion)", "tradeoff": "Declarative React API, easier for component animations." },
+        { "name": "CSS scroll-driven animations", "tradeoff": "Native, no JS; browser support still uneven." }
+      ]
+    },
+    "zustand": {
+      "category": "State management",
+      "what": "Minimal global store via a hook; components subscribe to slices and only re-render when their slice changes.",
+      "pickWhen": "Small-to-medium client state without Redux boilerplate.",
+      "alternatives": [
+        { "name": "Redux Toolkit", "tradeoff": "More structure, devtools, middleware, RTK Query; more boilerplate." },
+        { "name": "React Context + useReducer", "tradeoff": "Built in; all consumers re-render on any change." },
+        { "name": "Jotai", "tradeoff": "Atomic, bottom-up state; great for many independent pieces." }
+      ]
+    },
+    "@reduxjs/toolkit": {
+      "category": "State management",
+      "what": "Official, modern Redux: slices, immutable updates via Immer, thunks, RTK Query.",
+      "pickWhen": "Large apps with complex shared state, many developers, need for predictable flows and devtools.",
+      "alternatives": [
+        { "name": "Zustand", "tradeoff": "Far less code; less enforced structure." },
+        { "name": "TanStack Query + light store", "tradeoff": "Most 'global state' is actually server cache; this splits it properly." }
+      ]
+    },
+    "redux": {
+      "category": "State management",
+      "what": "Predictable global state container with actions and reducers.",
+      "pickWhen": "Legacy apps; new code should use Redux Toolkit.",
+      "alternatives": [
+        { "name": "Redux Toolkit", "tradeoff": "Same model, much less boilerplate." },
+        { "name": "Zustand", "tradeoff": "Minimal API." }
+      ]
+    },
+    "jotai": {
+      "category": "State management",
+      "what": "Atomic state: many small atoms composed together, React-Suspense friendly.",
+      "pickWhen": "Lots of independent, derived pieces of state.",
+      "alternatives": [
+        { "name": "Zustand", "tradeoff": "Single store, top-down." },
+        { "name": "Recoil", "tradeoff": "Similar idea, now unmaintained." }
+      ]
+    },
+    "mobx": {
+      "category": "State management",
+      "what": "Observable, mutable state with automatic dependency tracking.",
+      "pickWhen": "Teams that like OOP-style stores and automatic reactivity.",
+      "alternatives": [
+        { "name": "Zustand / Redux Toolkit", "tradeoff": "Explicit, immutable updates; easier to trace." }
+      ]
+    },
+    "@tanstack/react-query": {
+      "category": "Server state / data fetching",
+      "what": "Caches server data with keys; handles loading/error states, refetching, deduping, pagination, optimistic updates.",
+      "pickWhen": "Any app that reads/writes an API from the client.",
+      "alternatives": [
+        { "name": "SWR", "tradeoff": "Smaller and simpler; fewer mutation/devtools features." },
+        { "name": "RTK Query", "tradeoff": "Integrated with Redux store." },
+        { "name": "Apollo / urql", "tradeoff": "For GraphQL APIs, with normalized caching." },
+        { "name": "useEffect + fetch", "tradeoff": "No dependency; you re-implement caching, races, and retries badly." }
+      ]
+    },
+    "swr": {
+      "category": "Server state / data fetching",
+      "what": "Stale-while-revalidate data fetching hooks from Vercel.",
+      "pickWhen": "Mostly read-heavy fetching with simple needs.",
+      "alternatives": [
+        { "name": "TanStack Query", "tradeoff": "Richer mutations, devtools, infinite queries." }
+      ]
+    },
+    "@apollo/client": {
+      "category": "Server state / data fetching",
+      "what": "GraphQL client with normalized cache.",
+      "pickWhen": "Backend exposes GraphQL.",
+      "alternatives": [
+        { "name": "urql", "tradeoff": "Lighter, simpler cache by default." },
+        { "name": "TanStack Query + graphql-request", "tradeoff": "Simple, no normalized cache." }
+      ]
+    },
+    "axios": {
+      "category": "HTTP client",
+      "what": "Promise-based HTTP client with interceptors, automatic JSON, timeouts, request cancellation.",
+      "pickWhen": "Need interceptors (auth token refresh, global error handling) or Node + browser parity.",
+      "alternatives": [
+        { "name": "fetch (native)", "tradeoff": "Built in everywhere now, zero bytes, works with Next.js caching; no interceptors, manual JSON/errors." },
+        { "name": "ky / ofetch", "tradeoff": "Tiny fetch wrappers with retries and hooks." }
+      ]
+    },
+    "react-hook-form": {
+      "category": "Forms",
+      "what": "Uncontrolled-input forms: minimal re-renders, validation via resolvers (e.g. zod).",
+      "pickWhen": "Most React forms, especially large ones.",
+      "alternatives": [
+        { "name": "Formik", "tradeoff": "Controlled inputs, more re-renders, less active." },
+        { "name": "TanStack Form", "tradeoff": "Type-safe, framework-agnostic; newer." },
+        { "name": "Native form + server actions", "tradeoff": "No library; less client-side UX control." }
+      ]
+    },
+    "formik": {
+      "category": "Forms",
+      "what": "Form state and validation library (controlled inputs).",
+      "pickWhen": "Existing codebases; newer projects usually prefer react-hook-form.",
+      "alternatives": [
+        { "name": "react-hook-form", "tradeoff": "Faster, smaller, actively maintained." }
+      ]
+    },
+    "zod": {
+      "category": "Validation",
+      "what": "TypeScript-first schema validation; infers types from schemas (`z.infer`).",
+      "pickWhen": "Validate forms, API input, env vars — one schema gives runtime checks and static types.",
+      "alternatives": [
+        { "name": "Yup", "tradeoff": "Older, popular with Formik; weaker type inference." },
+        { "name": "Valibot", "tradeoff": "Much smaller bundle, modular; smaller ecosystem." },
+        { "name": "Joi", "tradeoff": "Server-side classic; no TS inference." }
+      ]
+    },
+    "yup": {
+      "category": "Validation",
+      "what": "Schema validation, common with Formik.",
+      "pickWhen": "Existing Formik setups.",
+      "alternatives": [
+        { "name": "Zod", "tradeoff": "Better TypeScript inference." }
+      ]
+    },
+    "react-router-dom": {
+      "category": "Routing",
+      "what": "Client-side routing for React SPAs (v7 also offers framework mode).",
+      "pickWhen": "SPA without a meta-framework.",
+      "alternatives": [
+        { "name": "TanStack Router", "tradeoff": "Fully type-safe routes and search params." },
+        { "name": "Next.js / Remix", "tradeoff": "File-based routing plus SSR." }
+      ]
+    },
+    "@tanstack/react-router": {
+      "category": "Routing",
+      "what": "Type-safe router with built-in data loading and search-param state.",
+      "pickWhen": "SPA wanting compile-time-checked links and params.",
+      "alternatives": [
+        { "name": "React Router", "tradeoff": "More widespread, less type safety." }
+      ]
+    },
+    "@tanstack/react-table": {
+      "category": "Tables",
+      "what": "Headless table logic: sorting, filtering, pagination, you render the markup.",
+      "pickWhen": "Custom-styled data tables (pairs with shadcn's Data Table).",
+      "alternatives": [
+        { "name": "AG Grid", "tradeoff": "Batteries-included enterprise grid; heavy, paid features." },
+        { "name": "MUI X Data Grid", "tradeoff": "Ready-made, Material look." }
+      ]
+    },
+    "lodash": {
+      "category": "Utilities",
+      "what": "General utility functions (debounce, throttle, cloneDeep, groupBy…).",
+      "pickWhen": "Need battle-tested helpers; import per function to keep bundles small.",
+      "alternatives": [
+        { "name": "Native JS", "tradeoff": "Modern JS covers map/filter/Object.entries/structuredClone; no dependency." },
+        { "name": "es-toolkit / radash / just-*", "tradeoff": "Smaller, modern, tree-shakeable equivalents." }
+      ]
+    },
+    "lodash.debounce": {
+      "category": "Utilities",
+      "what": "Standalone lodash debounce.",
+      "pickWhen": "Only need debounce.",
+      "alternatives": [
+        { "name": "use-debounce", "tradeoff": "React hook version." },
+        { "name": "Hand-written setTimeout", "tradeoff": "10 lines; edge cases (leading/trailing, cancel) are yours." }
+      ]
+    },
+    "use-debounce": {
+      "category": "Utilities",
+      "what": "React hooks `useDebounce` / `useDebouncedCallback`.",
+      "pickWhen": "Debouncing inputs inside React components without stale-closure bugs.",
+      "alternatives": [
+        { "name": "lodash.debounce + useMemo", "tradeoff": "Works, but easy to recreate the timer every render." }
+      ]
+    },
+    "date-fns": {
+      "category": "Dates",
+      "what": "Modular, immutable date utilities (tree-shakeable functions).",
+      "pickWhen": "Formatting/manipulating dates with small bundles.",
+      "alternatives": [
+        { "name": "Day.js", "tradeoff": "Tiny Moment-like chained API." },
+        { "name": "Luxon", "tradeoff": "Strong time-zone support." },
+        { "name": "Moment", "tradeoff": "Legacy, mutable, large; avoid in new code." },
+        { "name": "Intl / Temporal", "tradeoff": "Native; Temporal is the future standard." }
+      ]
+    },
+    "dayjs": {
+      "category": "Dates",
+      "what": "2KB Moment-compatible date library.",
+      "pickWhen": "Migrating from Moment or want a tiny chained API.",
+      "alternatives": [
+        { "name": "date-fns", "tradeoff": "Functional, tree-shakeable." }
+      ]
+    },
+    "moment": {
+      "category": "Dates",
+      "what": "Legacy date library (in maintenance mode).",
+      "pickWhen": "Only in legacy code.",
+      "alternatives": [
+        { "name": "date-fns / Day.js / Luxon", "tradeoff": "Smaller, immutable, maintained." }
+      ]
+    },
+    "next-auth": {
+      "category": "Authentication",
+      "what": "Auth.js for Next: OAuth providers, sessions (JWT or DB), adapters.",
+      "pickWhen": "Self-hosted auth in Next.js with social logins, no per-user fees.",
+      "alternatives": [
+        { "name": "Clerk", "tradeoff": "Hosted, prebuilt UI, orgs/MFA in minutes; paid per MAU, vendor lock-in." },
+        { "name": "Supabase / Firebase Auth", "tradeoff": "Comes with their backend platform." },
+        { "name": "Better Auth / Lucia-style custom", "tradeoff": "Full control and type safety; more to build." }
+      ]
+    },
+    "@clerk/nextjs": {
+      "category": "Authentication",
+      "what": "Hosted auth with drop-in UI components and middleware.",
+      "pickWhen": "Ship auth (MFA, orgs, social) fast and pay for it instead of building it.",
+      "alternatives": [
+        { "name": "Auth.js (next-auth)", "tradeoff": "Free, self-hosted; more setup, fewer features." },
+        { "name": "Supabase Auth", "tradeoff": "Cheaper if you already use Supabase." }
+      ]
+    },
+    "@supabase/supabase-js": {
+      "category": "Backend-as-a-service",
+      "what": "Client for Supabase: Postgres, auth, storage, realtime, row-level security.",
+      "pickWhen": "Want a real Postgres backend without writing a server.",
+      "alternatives": [
+        { "name": "Firebase", "tradeoff": "NoSQL (Firestore), great realtime/mobile SDKs; vendor lock-in." },
+        { "name": "Own API + Prisma/Drizzle", "tradeoff": "Full control; you build and host it." }
+      ]
+    },
+    "firebase": {
+      "category": "Backend-as-a-service",
+      "what": "Google's BaaS: Firestore, auth, storage, hosting, functions.",
+      "pickWhen": "Fast MVPs, realtime and mobile apps.",
+      "alternatives": [
+        { "name": "Supabase", "tradeoff": "Relational Postgres, open source." },
+        { "name": "Own backend", "tradeoff": "Control and portability." }
+      ]
+    },
+    "@prisma/client": {
+      "category": "ORM / database",
+      "what": "Type-safe ORM generated from a `schema.prisma`; migrations included.",
+      "pickWhen": "Productive, readable DB access with strong types and migrations.",
+      "alternatives": [
+        { "name": "Drizzle", "tradeoff": "SQL-like, lighter, no codegen engine, edge-friendly; less abstraction." },
+        { "name": "Kysely", "tradeoff": "Type-safe query builder, no ORM layer." },
+        { "name": "TypeORM / Sequelize", "tradeoff": "Older, class/decorator-based; weaker types." },
+        { "name": "Raw SQL (pg)", "tradeoff": "Maximum control and performance; no type safety by default." }
+      ]
+    },
+    "prisma": {
+      "category": "ORM / database",
+      "what": "Prisma CLI (migrations, codegen).",
+      "pickWhen": "Comes with @prisma/client.",
+      "alternatives": [
+        { "name": "drizzle-kit", "tradeoff": "Drizzle's migration tool." }
+      ]
+    },
+    "drizzle-orm": {
+      "category": "ORM / database",
+      "what": "Lightweight, SQL-like TypeScript ORM; schemas in TS.",
+      "pickWhen": "Want type safety close to SQL, serverless/edge runtimes.",
+      "alternatives": [
+        { "name": "Prisma", "tradeoff": "More abstraction and tooling (Studio); heavier." }
+      ]
+    },
+    "mongoose": {
+      "category": "ORM / database",
+      "what": "MongoDB ODM with schemas, validation, middleware.",
+      "pickWhen": "MongoDB backends wanting schemas on top of documents.",
+      "alternatives": [
+        { "name": "MongoDB native driver", "tradeoff": "Lighter, no schema layer." },
+        { "name": "Prisma (Mongo)", "tradeoff": "Unified type-safe API." }
+      ]
+    },
+    "express": {
+      "category": "Backend framework",
+      "what": "Minimal Node HTTP framework with middleware.",
+      "pickWhen": "Simple APIs, huge ecosystem, everyone knows it.",
+      "alternatives": [
+        { "name": "Fastify", "tradeoff": "Faster, schema-based validation, better TS." },
+        { "name": "NestJS", "tradeoff": "Structured (modules, DI) for large teams; more ceremony." },
+        { "name": "Hono", "tradeoff": "Tiny, runs on edge/Bun/Deno/Node." }
+      ]
+    },
+    "fastify": {
+      "category": "Backend framework",
+      "what": "High-performance Node framework with JSON-schema validation and plugins.",
+      "pickWhen": "Performance-sensitive APIs.",
+      "alternatives": [
+        { "name": "Express", "tradeoff": "Bigger ecosystem, slower." }
+      ]
+    },
+    "@nestjs/core": {
+      "category": "Backend framework",
+      "what": "Angular-style Node framework: modules, controllers, DI, decorators.",
+      "pickWhen": "Large backend teams wanting enforced architecture.",
+      "alternatives": [
+        { "name": "Express / Fastify", "tradeoff": "Lighter, less structure." }
+      ]
+    },
+    "hono": {
+      "category": "Backend framework",
+      "what": "Ultra-light web framework for any JS runtime (edge, Bun, Node).",
+      "pickWhen": "Edge/serverless APIs.",
+      "alternatives": [
+        { "name": "Express", "tradeoff": "Node-only, bigger ecosystem." }
+      ]
+    },
+    "@trpc/server": {
+      "category": "API layer",
+      "what": "End-to-end type-safe RPC between TS client and server — no schema files.",
+      "pickWhen": "Full-stack TypeScript monorepo, one client.",
+      "alternatives": [
+        { "name": "REST + OpenAPI", "tradeoff": "Language-agnostic, public APIs." },
+        { "name": "GraphQL", "tradeoff": "Flexible queries for many clients; more infra." },
+        { "name": "Next.js Server Actions", "tradeoff": "Built in; tied to Next." }
+      ]
+    },
+    "socket.io": {
+      "category": "Realtime",
+      "what": "WebSocket abstraction with fallbacks, rooms, reconnection.",
+      "pickWhen": "Chat, live updates, multiplayer.",
+      "alternatives": [
+        { "name": "Native WebSocket / ws", "tradeoff": "Lighter, no fallbacks/rooms." },
+        { "name": "Pusher / Ably / Supabase Realtime", "tradeoff": "Hosted, scales without servers; paid." },
+        { "name": "Server-Sent Events", "tradeoff": "Simple one-way streaming over HTTP." }
+      ]
+    },
+    "jest": {
+      "category": "Testing",
+      "what": "Test runner + assertions + mocking.",
+      "pickWhen": "Established projects, React Native.",
+      "alternatives": [
+        { "name": "Vitest", "tradeoff": "Jest-compatible API, much faster with Vite, native ESM/TS." }
+      ]
+    },
+    "vitest": {
+      "category": "Testing",
+      "what": "Vite-native unit test runner, Jest-compatible API.",
+      "pickWhen": "Vite projects or anyone wanting fast TS/ESM tests.",
+      "alternatives": [
+        { "name": "Jest", "tradeoff": "Older, bigger ecosystem, slower ESM/TS setup." }
+      ]
+    },
+    "@testing-library/react": {
+      "category": "Testing",
+      "what": "Tests components the way users use them (queries by role/text).",
+      "pickWhen": "Component tests that don't break on refactors.",
+      "alternatives": [
+        { "name": "Enzyme", "tradeoff": "Tests implementation details; deprecated." }
+      ]
+    },
+    "@playwright/test": {
+      "category": "Testing",
+      "what": "End-to-end browser testing across Chromium, Firefox, WebKit.",
+      "pickWhen": "E2E tests in CI, parallel, multi-browser.",
+      "alternatives": [
+        { "name": "Cypress", "tradeoff": "Great interactive runner; fewer browsers, in-browser architecture limits." }
+      ]
+    },
+    "cypress": {
+      "category": "Testing",
+      "what": "E2E/component testing with an interactive runner.",
+      "pickWhen": "Teams that value its debugging UX.",
+      "alternatives": [
+        { "name": "Playwright", "tradeoff": "Faster, multi-browser, multi-tab." }
+      ]
+    },
+    "eslint": {
+      "category": "Code quality",
+      "what": "Linter catching bugs and enforcing conventions.",
+      "pickWhen": "Every JS/TS project.",
+      "alternatives": [
+        { "name": "Biome", "tradeoff": "Rust, lint + format in one, much faster; fewer plugins." },
+        { "name": "oxlint", "tradeoff": "Extremely fast; partial rule coverage." }
+      ]
+    },
+    "prettier": {
+      "category": "Code quality",
+      "what": "Opinionated code formatter.",
+      "pickWhen": "End formatting debates.",
+      "alternatives": [
+        { "name": "Biome", "tradeoff": "Faster, combined with linting." }
+      ]
+    },
+    "husky": {
+      "category": "Code quality",
+      "what": "Git hooks (e.g. run lint before commit).",
+      "pickWhen": "Enforce checks locally before code reaches CI.",
+      "alternatives": [
+        { "name": "lefthook", "tradeoff": "Faster, parallel, single binary." },
+        { "name": "CI only", "tradeoff": "No local friction; feedback comes later." }
+      ]
+    },
+    "turbo": {
+      "category": "Monorepo",
+      "what": "Turborepo: task runner with caching for monorepos.",
+      "pickWhen": "Several apps/packages sharing code.",
+      "alternatives": [
+        { "name": "Nx", "tradeoff": "More features (generators, graph); heavier." },
+        { "name": "pnpm workspaces alone", "tradeoff": "No caching or task graph." }
+      ]
+    },
+    "i18next": {
+      "category": "Internationalization",
+      "what": "i18n framework (react-i18next for React).",
+      "pickWhen": "Multi-language apps.",
+      "alternatives": [
+        { "name": "next-intl", "tradeoff": "Built for Next App Router." },
+        { "name": "FormatJS / react-intl", "tradeoff": "ICU message format standard." }
+      ]
+    },
+    "stripe": {
+      "category": "Payments",
+      "what": "Stripe server SDK: checkout, subscriptions, webhooks.",
+      "pickWhen": "Online payments with great developer experience.",
+      "alternatives": [
+        { "name": "Lemon Squeezy / Paddle", "tradeoff": "Merchant of record handles tax/VAT; higher fees." },
+        { "name": "Razorpay / regional gateways", "tradeoff": "Better local payment methods in some countries." }
+      ]
+    },
+    "recharts": {
+      "category": "Charts",
+      "what": "Declarative React charts built on D3 + SVG.",
+      "pickWhen": "Standard dashboard charts in React quickly.",
+      "alternatives": [
+        { "name": "Chart.js", "tradeoff": "Canvas, fast with many points; less React-native." },
+        { "name": "D3 / visx", "tradeoff": "Total control; much more code." },
+        { "name": "ECharts / Nivo", "tradeoff": "More chart types out of the box." }
+      ]
+    },
+    "chart.js": {
+      "category": "Charts",
+      "what": "Canvas-based charting library.",
+      "pickWhen": "Simple charts, many data points.",
+      "alternatives": [
+        { "name": "Recharts", "tradeoff": "React components, SVG." }
+      ]
+    },
+    "d3": {
+      "category": "Charts",
+      "what": "Low-level data visualization toolkit.",
+      "pickWhen": "Custom, bespoke visualizations.",
+      "alternatives": [
+        { "name": "Recharts / visx", "tradeoff": "Higher level, faster to build standard charts." }
+      ]
+    },
+    "sonner": {
+      "category": "Notifications",
+      "what": "Toast notifications (shadcn's default toast).",
+      "pickWhen": "Simple, nice-looking toasts.",
+      "alternatives": [
+        { "name": "react-hot-toast", "tradeoff": "Similar, older." },
+        { "name": "react-toastify", "tradeoff": "More options, heavier." }
+      ]
+    },
+    "dotenv": {
+      "category": "Config",
+      "what": "Loads `.env` into `process.env`.",
+      "pickWhen": "Node apps outside frameworks that do it already.",
+      "alternatives": [
+        { "name": "Node --env-file", "tradeoff": "Built into Node 20.6+." },
+        { "name": "@t3-oss/env + zod", "tradeoff": "Validated, typed env vars." }
+      ]
+    },
+    "django": {
+      "category": "Backend framework (Python)",
+      "what": "Batteries-included Python web framework: ORM, admin, auth, templates.",
+      "pickWhen": "Full-featured web apps with admin panels fast.",
+      "alternatives": [
+        { "name": "FastAPI", "tradeoff": "Async, typed APIs, auto docs; you add ORM/admin yourself." },
+        { "name": "Flask", "tradeoff": "Minimal, flexible; more assembly." }
+      ]
+    },
+    "fastapi": {
+      "category": "Backend framework (Python)",
+      "what": "Async Python API framework with Pydantic validation and automatic OpenAPI docs.",
+      "pickWhen": "Typed JSON APIs, ML model serving.",
+      "alternatives": [
+        { "name": "Django REST Framework", "tradeoff": "More built in (admin, ORM, auth), heavier." },
+        { "name": "Flask", "tradeoff": "Simpler, sync by default, no built-in validation." }
+      ]
+    },
+    "flask": {
+      "category": "Backend framework (Python)",
+      "what": "Micro web framework for Python.",
+      "pickWhen": "Small services, prototypes.",
+      "alternatives": [
+        { "name": "FastAPI", "tradeoff": "Async, validation, docs built in." },
+        { "name": "Django", "tradeoff": "Batteries included." }
+      ]
+    },
+    "pandas": {
+      "category": "Data (Python)",
+      "what": "DataFrame library for tabular data analysis.",
+      "pickWhen": "Data cleaning/analysis in Python.",
+      "alternatives": [
+        { "name": "Polars", "tradeoff": "Much faster (Rust, lazy), different API." },
+        { "name": "DuckDB", "tradeoff": "SQL over files, very fast analytics." }
+      ]
+    }
+  },
+  "prefixes": {
+    "@radix-ui/": {
+      "category": "UI primitives",
+      "what": "Unstyled, accessible primitives (Dialog, Dropdown, Popover…). Presence of many @radix-ui packages + cva + tailwind-merge usually means shadcn/ui.",
+      "pickWhen": "Accessible behaviour (focus traps, keyboard nav, ARIA) without imposed styling — the foundation of shadcn/ui.",
+      "alternatives": [
+        { "name": "MUI / Chakra / Mantine", "tradeoff": "Styled and complete out of the box; harder to make look custom, installed as a dependency rather than owned code." },
+        { "name": "Headless UI", "tradeoff": "Fewer primitives, from the Tailwind team." },
+        { "name": "React Aria (Adobe)", "tradeoff": "Deepest accessibility/i18n; more verbose." },
+        { "name": "Base UI", "tradeoff": "From the Radix/MUI authors, newer." }
+      ]
+    },
+    "@mui/": {
+      "category": "UI component library",
+      "what": "MUI ecosystem package (icons, x-data-grid, x-date-pickers…).",
+      "pickWhen": "Already on MUI.",
+      "alternatives": [
+        { "name": "shadcn/ui + TanStack", "tradeoff": "Owned code, custom look; more assembly." }
+      ]
+    },
+    "@types/": {
+      "category": "Type definitions",
+      "what": "TypeScript type definitions for a JS package. Group these; no card needed.",
+      "pickWhen": "Using TypeScript with an untyped package.",
+      "alternatives": []
+    },
+    "eslint-": {
+      "category": "Code quality",
+      "what": "ESLint plugin/config. Group these; no card needed.",
+      "pickWhen": "Part of the lint setup.",
+      "alternatives": []
+    },
+    "@typescript-eslint/": {
+      "category": "Code quality",
+      "what": "TypeScript support for ESLint. Group these; no card needed.",
+      "pickWhen": "Part of the lint setup.",
+      "alternatives": []
+    },
+    "@tiptap/": {
+      "category": "Rich text editor",
+      "what": "Headless rich-text editor built on ProseMirror.",
+      "pickWhen": "Custom WYSIWYG/Notion-like editing.",
+      "alternatives": [
+        { "name": "Lexical", "tradeoff": "Meta's editor, very performant; lower level." },
+        { "name": "Slate / Quill / Editor.js", "tradeoff": "Different trade-offs in flexibility and maturity." }
+      ]
+    },
+    "@aws-sdk/": {
+      "category": "Cloud SDK",
+      "what": "AWS SDK v3 modular clients (S3, SES, DynamoDB…).",
+      "pickWhen": "Using AWS services directly.",
+      "alternatives": [
+        { "name": "Vendor-specific services (Uploadthing, Resend…)", "tradeoff": "Simpler DX, less control." }
+      ]
+    }
+  }
+}
